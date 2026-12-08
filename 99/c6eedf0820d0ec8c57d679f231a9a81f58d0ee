@@ -1,0 +1,34 @@
+cap-table/tools.mdx
+  s_ebad0db058dc86::t_62b10d47cd56ad 1-54
+cap-table/overview.mdx
+  s_ebad0db058dc86::t_cd53b2bbc71a33 1-40
+cap-table/limits.mdx
+  s_ebad0db058dc86::t_541a8f75b5d13b 1-9,11-30,32
+cap-table/history.mdx
+  s_ebad0db058dc86::t_e1587db0355e74 1-95
+cap-table/modelling.mdx
+  s_ebad0db058dc86::t_00409fd42d2888 1-98
+cap-table/documents.mdx
+  s_ebad0db058dc86::t_92f48f5f1eb8af 1-36
+  s_ebad0db058dc86::t_9e43560e94e973 37
+cap-table/import.mdx
+  s_ebad0db058dc86::t_559e792db0a4a2 1-77
+cap-table/get-started.mdx
+  s_ebad0db058dc86::t_fdb13499093361 1-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "99c6eedf0820d0ec8c57d679f231a9a81f58d0ee",
+  "prompts": {},
+  "sessions": {
+    "s_ebad0db058dc86": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "267244c5-c0c0-47e8-987d-f68871eef4fd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jude Gomila <jude.gomila@gmail.com>"
+    }
+  }
+}
