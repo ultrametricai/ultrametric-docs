@@ -1,0 +1,104 @@
+---
+title: "Set up a cap table"
+description: "Connect your agent, create a company, record equity, and view or export the cap table."
+---
+
+## 1. Connect
+
+If you are new to Ultrametric, complete [workspace setup](https://api.ultrametric.ai/auth/setup) first. It creates your organization when you have none.
+
+Then connect the agent you use:
+
+| Agent | Setup |
+| --- | --- |
+| Claude (web and desktop) | In **Settings**, open **Connectors**, choose **Add custom connector**, and enter `https://api.ultrametric.ai/mcp`. Complete the Ultrametric sign-in. |
+| Claude Code | Install the plugin from the public repository: `claude plugin marketplace add ultrametricai/ultrametric-plugin`, then `claude plugin install ultrametric@ultrametric`. |
+| ChatGPT | Add a custom app with the server URL `https://api.ultrametric.ai/mcp` and complete the Ultrametric sign-in. Custom app settings depend on your ChatGPT plan and workspace. |
+| A terminal agent | Install the CLI and sign in: `npm install -g ultrametric@latest`, then `ultrametric auth login`. See [install and sign in](/cli/install). |
+
+Other agents that support remote MCP with OAuth can use the same server URL. See [connect MCP](/mcp/connect).
+
+## 2. Create or find the company
+
+Ask your agent:
+
+```text
+Find my company in Ultrametric. If it isn't there, create it as Example Labs, Inc.
+```
+
+The agent calls `get_context` to list your companies. If the company is missing, it calls `open_process` with `createCompany: true` and `companyName`. This creates an empty company record with that legal name and returns its ID in `run.companyId`. Opening again with the same name resumes the same company.
+
+With the CLI:
+
+```sh
+ultrametric process open set-up-cap-table --create-company --company-name "Example Labs, Inc." --json
+```
+
+Company creation works with any process ID that `ultrametric process list` returns. `set-up-cap-table` is the cap table setup process. Copy the company ID from `data.run.companyId`; every `cap-table` command takes it as `--company`.
+
+## 3. Record holders and equity
+
+Describe the equity in plain language and let the agent prepare the records:
+
+```text
+Example Labs, Inc. is a Delaware corporation with 10,000,000 authorized common shares.
+Ada Park and Bo Chen each bought 4,000,000 common shares on 2026-01-15 at $0.0001,
+vesting monthly over four years with a one-year cliff from that date. We have a
+1,000,000-share option plan. Record all of this.
+```
+
+The ledger needs records in dependency order:
+
+1. Holders: people and legal entities.
+2. The `issuer` event for the company.
+3. Share classes with authorized shares, and option plans (pools) with their reserve.
+4. Securities: stock, option grants, RSUs, warrants, SAFEs and notes, each with an effective date and source.
+
+The agent previews each batch with `preview_cap_table_update`, shows you the resulting ownership and any integrity findings, and saves with `save_update` after you confirm. Each save holds up to ten records and uses the ledger revision returned by the preview.
+
+Ask for ISO or NSO grants, vesting with cliffs or custom tranches, acceleration terms, post-money or pre-money SAFEs with caps, discounts or MFN, and notes with interest terms in the same way.
+
+## 4. View the cap table
+
+```text
+Show the cap table as of today.
+```
+
+The agent calls `get_cap_table`. The result lists issued shares, outstanding options, the available pool and fully diluted ownership for each holder. SAFEs and notes are excluded from share counts until they convert. To include them, ask for the as-converted view:
+
+```text
+What is our fully diluted ownership if the SAFEs convert at a $2.00 Series A price?
+```
+
+Without a price, SAFEs and notes convert at their caps only, and uncapped instruments stay unconverted. The result lists every assumption behind the numbers.
+
+With the CLI:
+
+```sh
+ultrametric cap-table show --company COMPANY_ID
+ultrametric cap-table show --company COMPANY_ID --as-converted --price-per-share 2
+```
+
+### The cap table view
+
+In hosts that display MCP app views, ask the agent to show the cap table. It calls `show_context` with `collection: "cap_table"`, the company ID and a date, and the conversation displays the dated ownership table.
+
+## 5. Export to CSV or Excel
+
+The cap table view has CSV and Excel controls. An export saves a summary pinned to the current ledger revision as a protected draft document in the company, then downloads it. Exports contain every ownership row, not only the visible page. Exporting does not change the ledger.
+
+With the CLI:
+
+```sh
+ultrametric cap-table export --company COMPANY_ID --format xlsx --out cap-table.xlsx
+```
+
+The CLI asks for confirmation, checks the downloaded file's size and SHA-256, and writes a new file. It does not replace an existing file.
+
+Export files are reports of the ledger. They are not executed instruments.
+
+{/* TODO(owner): remove this warning after a CLI release that opens set-up-cap-table for cap-table saves (ultrametric-cli PR 44) is published. */}
+
+<Warning>
+In CLI 0.5.5, `cap-table apply`, `cap-table import --save` and `cap-table export` open a run for a process that is not in the production catalog and return `PROCESS_NOT_FOUND`. Reads, previews, imports without `--save` and models work. To save from a terminal, open a run with `ultrametric process open set-up-cap-table --company COMPANY_ID --json` and save the previewed records with `ultrametric context save --file update.json --json`, or use MCP.
+</Warning>

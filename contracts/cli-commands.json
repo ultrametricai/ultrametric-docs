@@ -88,6 +88,12 @@
             "choices": null
           },
           {
+            "flags": "--journey <uuid>",
+            "description": "Attribute setup to an Ultrametric website handoff.",
+            "required": false,
+            "choices": null
+          },
+          {
             "flags": "--path <directory>",
             "description": "Install in this existing project directory instead of the user home.",
             "required": false,
@@ -126,6 +132,12 @@
           {
             "flags": "--process-version <number>",
             "description": "Published process version (defaults to latest).",
+            "required": false,
+            "choices": null
+          },
+          {
+            "flags": "--source <path>",
+            "description": "Require source identity and hashes from a JSON file; use - for stdin.",
             "required": false,
             "choices": null
           },
@@ -181,6 +193,12 @@
                 "choices": null
               },
               {
+                "flags": "--source <path>",
+                "description": "Require source identity and hashes from a JSON file; use - for stdin.",
+                "required": false,
+                "choices": null
+              },
+              {
                 "flags": "--path <directory>",
                 "description": "Local project context for company-profile or ai-native-assessment.",
                 "required": false,
@@ -207,8 +225,32 @@
             "usage": "[options] <id>",
             "options": [
               {
+                "flags": "--process-version <number>",
+                "description": "Require this process version for the new or resumed run.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--source <path>",
+                "description": "Require source identity and hashes from a JSON file; use - for stdin.",
+                "required": false,
+                "choices": null
+              },
+              {
                 "flags": "--company <uuid>",
                 "description": "Hosted company ID returned by context get.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--create-company",
+                "description": "Create a hosted company for this run.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--company-name <name>",
+                "description": "Legal name of the company to create.",
                 "required": false,
                 "choices": null
               },
@@ -533,6 +575,955 @@
               {
                 "flags": "--revision <number>",
                 "description": "Expected current revision, from assessments show.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "knowledge",
+        "description": "Find situations, startup materials, lore, and published rankings through the API.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "list",
+            "description": "Search a supported collection.",
+            "usage": "[options] <collection>",
+            "options": [
+              {
+                "flags": "--arena <id>",
+                "description": "Arena ID; required for rankings, vendors, and comparisons.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--limit <number>",
+                "description": "Items per page, from 1 to 25.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Cursor from the preceding result with the same selectors.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--source-revision <sha>",
+                "description": "Require the returned public source commit.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--topic <id>",
+                "description": "Collection topic; detail accepts a ranking story theme or group.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--query <text>",
+                "description": "Case-insensitive substring in collection search text.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--school <id>",
+                "description": "Exact lore school ID.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "get",
+            "description": "Read an exact record ID and its sources.",
+            "usage": "[options] <collection> <id>",
+            "options": [
+              {
+                "flags": "--arena <id>",
+                "description": "Arena ID; required for rankings, vendors, and comparisons.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--limit <number>",
+                "description": "Items per page, from 1 to 25.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Cursor from the preceding result with the same selectors.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--source-revision <sha>",
+                "description": "Require the returned public source commit.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--topic <id>",
+                "description": "Collection topic; detail accepts a ranking story theme or group.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "cap-table",
+        "description": "Read, change and model a hosted cap table through the API.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "schema",
+            "description": "Read the API input schema for a cap table command.",
+            "usage": "[options] <command>",
+            "options": [],
+            "commands": []
+          },
+          {
+            "name": "show",
+            "description": "Show dated ownership: issued, options, fully diluted and percentages.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--known-at <timestamp>",
+                "description": "Show the ledger as recorded at this ISO time.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--query <text>",
+                "description": "Filter rows by holder name.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--collection <collection>",
+                "description": "Page one collection.",
+                "required": false,
+                "choices": [
+                  "rows",
+                  "securities",
+                  "events",
+                  "holders",
+                  "rounds"
+                ]
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Cursor from the previous page; requires --collection and --ledger-revision.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--ledger-revision <sha>",
+                "description": "Require this ledger revision.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--limit <number>",
+                "description": "Items per collection, from 1 to 100.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-converted",
+                "description": "Add ownership with SAFEs and notes converted; without a price they convert at their caps.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--price-per-share <usd>",
+                "description": "Assumed financing price for the as-converted view.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--note-cap-basis <basis>",
+                "description": "Note cap basis for the as-converted view (API default pre_money).",
+                "required": false,
+                "choices": [
+                  "pre_money",
+                  "post_money"
+                ]
+              },
+              {
+                "flags": "--note-interest <treatment>",
+                "description": "Note interest in the as-converted view (API default convert).",
+                "required": false,
+                "choices": [
+                  "convert",
+                  "exclude"
+                ]
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "preview",
+            "description": "Validate equity records and show ownership after them. Saves nothing.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--file <path>",
+                "description": "JSON array of cap_event or cap_correction records, or { \"records\": [...] }; use - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--ledger-revision <sha>",
+                "description": "Require this ledger revision.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "apply",
+            "description": "Preview equity records, confirm, then save them to the ledger.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--file <path>",
+                "description": "JSON array of up to 10 records, or { \"records\": [...] }; use - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--ledger-revision <sha>",
+                "description": "Require this ledger revision.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--note <text>",
+                "description": "Update text and source for the saved change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "-y, --yes",
+                "description": "Save without the interactive confirmation.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "round",
+            "description": "Model a priced round and show dilution. Saves nothing.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--file <path>",
+                "description": "Round terms as JSON; use - for stdin. Cannot be combined with term options.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--class <uuid>",
+                "description": "Preferred class for the round.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--pool <uuid>",
+                "description": "Plan that receives the pool top-up.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--pre-money <amount>",
+                "description": "Pre-money valuation in USD.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--pool-target <percent>",
+                "description": "Unallocated pool after the round, from 0 to 50.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--pool-basis <basis>",
+                "description": "Pool target basis.",
+                "required": false,
+                "choices": [
+                  "all_plans",
+                  "selected_plan"
+                ]
+              },
+              {
+                "flags": "--invest <holder=amount>",
+                "description": "Recorded holder ID and USD amount; repeat for each investor.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--invest-new <name=amount>",
+                "description": "Hypothetical investor not yet recorded, by name, and USD amount; repeat for each.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "waterfall",
+            "description": "Model exit proceeds by holder and class. Saves nothing.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--exit <amount>",
+                "description": "Exit value in USD.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--from <amount>",
+                "description": "Lowest exit value for a range.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--to <amount>",
+                "description": "Highest exit value for a range.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--steps <number>",
+                "description": "Points in the range, from 1 to 100.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--exercise-mode <mode>",
+                "description": "Option exercise treatment.",
+                "required": false,
+                "choices": [
+                  "gross",
+                  "net"
+                ]
+              },
+              {
+                "flags": "--unvested <treatment>",
+                "description": "Unvested awards at exit.",
+                "required": false,
+                "choices": [
+                  "accelerate",
+                  "cancel"
+                ]
+              },
+              {
+                "flags": "--file <path>",
+                "description": "Extra API input as JSON, for example classTerms, deductions or notes; use - for stdin.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--ledger-revision <sha>",
+                "description": "Require this ledger revision.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "409a",
+            "description": "Prototype a 409A-style allocation. Not a valuation or strike price. Saves nothing.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--file <path>",
+                "description": "JSON with method and dlom, and optional commonClassId and classTerms; use - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--ledger-revision <sha>",
+                "description": "Require this ledger revision.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "import",
+            "description": "Propose ledger records from a CSV or XLSX cap table. Saves only with --save.",
+            "usage": "[options] <file>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--layout <layout>",
+                "description": "Sheet layout (detected by default).",
+                "required": false,
+                "choices": [
+                  "securities",
+                  "by_class"
+                ]
+              },
+              {
+                "flags": "--maps <path>",
+                "description": "JSON with holderMap, classMap and other maps from names to saved IDs.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--row-offset <number>",
+                "description": "Rows before this part of a split CSV, so row numbers match the source.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--save",
+                "description": "Save the ready holders and securities after confirmation.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "-y, --yes",
+                "description": "Save without the interactive confirmation.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "reconcile",
+            "description": "Compare a CSV or XLSX cap table with the saved ledger. Saves nothing.",
+            "usage": "[options] <file>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--layout <layout>",
+                "description": "Sheet layout (detected by default).",
+                "required": false,
+                "choices": [
+                  "securities",
+                  "by_class"
+                ]
+              },
+              {
+                "flags": "--maps <path>",
+                "description": "JSON with holderMap, classMap and other maps from names to saved IDs.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "audit",
+            "description": "Show who changed equity and holder records, and when.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--from <timestamp>",
+                "description": "Changes recorded after this ISO time; returns the net change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--to <timestamp>",
+                "description": "Changes recorded up to this ISO time (defaults to now).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--record <uuid>",
+                "description": "Changes to one record.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "With --from, compare ownership on this effective date.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Cursor from the previous page.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--limit <number>",
+                "description": "Changes per page, from 1 to 100.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "resume",
+            "description": "Resend an uncertain save with its update key and save the remaining batches.",
+            "usage": "[options] <file>",
+            "options": [],
+            "commands": []
+          },
+          {
+            "name": "export",
+            "description": "Save a CSV or XLSX cap table as a protected draft document and download it.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--format <format>",
+                "description": "File format.",
+                "required": true,
+                "choices": [
+                  "csv",
+                  "xlsx"
+                ]
+              },
+              {
+                "flags": "--out <path>",
+                "description": "New local file (defaults to the document name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--ledger-revision <sha>",
+                "description": "Export this ledger revision; use it with --update-key to retry.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--update-key <uuid>",
+                "description": "Retry an uncertain export with its update key.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "-y, --yes",
+                "description": "Save without the interactive confirmation.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "equity",
+        "description": "Read and act on your own equity, or manage stakeholder access for a company.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "list",
+            "description": "List your own securities, vesting, exercisable shares, acceptances and exercise requests.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Only this company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Vesting date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Next page cursor from a previous result.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "accept",
+            "description": "Accept one of your grants. Records your account, email and time.",
+            "usage": "[options] <securityId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "request-exercise",
+            "description": "Request exercise of a vested option or warrant. The company approves or rejects it.",
+            "usage": "[options] <securityId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--shares <number>",
+                "description": "Shares to exercise.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--method <method>",
+                "description": "Exercise method.",
+                "required": false,
+                "choices": [
+                  "cash",
+                  "net",
+                  "cashless"
+                ]
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "documents",
+            "description": "List documents linked to your securities, or download one to a new private file.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--download <documentId>",
+                "description": "Document to download.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Document revision (defaults to the latest linked revision).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file path (defaults to the document name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "resume",
+            "description": "Resend an uncertain exercise request with its request ID.",
+            "usage": "[options] <file>",
+            "options": [],
+            "commands": []
+          },
+          {
+            "name": "invite",
+            "description": "Link a holder to the email the holder signs in with. Sends no email.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Holder ID (person or legal entity) from cap-table show --json.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--email <email>",
+                "description": "Email the holder verifies at sign-in.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "status",
+            "description": "List invitations with claims, acceptances and exercise requests.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Only this holder.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Next page cursor from a previous result.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "approve",
+            "description": "Approve an exercise request with its saved exercise cap event.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request <uuid>",
+                "description": "Request ID from equity status.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--event <uuid>",
+                "description": "ID of the saved exercise cap event for the same security and shares.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "reject",
+            "description": "Reject an exercise request with a reason.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request <uuid>",
+                "description": "Request ID from equity status.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--reason <text>",
+                "description": "Reason the holder sees, up to 1000 characters.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "revoke",
+            "description": "End a holder's access and reject its pending exercise requests.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Holder ID.",
                 "required": true,
                 "choices": null
               }

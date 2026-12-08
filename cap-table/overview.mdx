@@ -1,0 +1,40 @@
+---
+title: "Cap table"
+description: "Keep your company's equity ledger in Ultrametric and work on it through your agent."
+---
+
+Ultrametric Cap Table is a hosted equity ledger for your company. You work on it through your agent: the [MCP connection](/mcp/connect) at `https://api.ultrametric.ai/mcp`, the `ultrametric` [CLI](/cli/install), or the Ultrametric plugin. There is no separate web portal. Your agent reads the ledger, previews changes, and saves them after you confirm.
+
+The ledger records dated equity events: the issuer, share classes, option plans, stock issuances, option grants, RSUs, warrants, SAFEs and convertible notes, vesting, exercises, transfers, cancellations and corrections. Ownership is computed by replaying those events up to the date you ask about.
+
+For example:
+
+```text
+Show me our cap table as of today, fully diluted, with the option pool.
+```
+
+## Who can use it
+
+Cap tables are available to every signed-in Ultrametric organization. Each organization sees only its own companies. A request for another organization's company returns `COMPANY_NOT_FOUND`, and its records, runs and files are not returned.
+
+Cap table data is protected company context. Reading, previewing and modelling need `context:read` and `context:protected:read`. Saving ledger records also needs `context:write` and `context:protected:write`. By default, organization owners and admins have these permissions, and members and viewers do not. See [account and organization access](/mcp/authentication).
+
+If the cap table tools are missing from your connection, or the API returns `Cap tables are not available for this account.`, check that you are signed in to the intended organization.
+
+## What you can do
+
+| Task | Page |
+| --- | --- |
+| Connect, create a company, record holders and grants, view and export | [Set up a cap table](/cap-table/get-started) |
+| Move a cap table from a Pulley or Carta export | [Import a cap table export](/cap-table/import) |
+| Model priced rounds, secondaries, tender offers, exit waterfalls and a 409A-style allocation | [Model rounds, exits and common stock value](/cap-table/modelling) |
+| Read past views, correct entries and check for problems | [History, corrections and integrity checks](/cap-table/history) |
+| Generate grant notices, consents and other equity documents from the ledger | [Equity documents](/cap-table/documents) |
+| Look up a tool or command | [Cap table tools and commands](/cap-table/tools) |
+| Understand limits and data handling | [Cap table limits and data handling](/cap-table/limits) |
+
+## How changes are saved
+
+Every change follows the same order: your agent previews the records, shows you the resulting ownership and any warnings, and saves only after you confirm. Modelling tools never save. A save is pinned to the ledger revision it previewed, so a change made in between causes a conflict instead of an overwrite.
+
+The calculations use open modules in the public [`lib/openstartup`](https://github.com/ultrametricai/ultrametric/tree/main/lib/openstartup) directory, so you can read the maths behind each result.

@@ -1,0 +1,77 @@
+---
+title: "Import a cap table export"
+description: "Turn a Pulley, Carta or spreadsheet export into ledger records, review what is missing, and confirm before saving."
+---
+
+Import reads a cap table file and proposes ledger records. It saves nothing on its own. You review the proposals, supply what is missing, and confirm before anything is saved.
+
+{/* TODO(owner): Excel (XLSX) import is being fixed. When the fix ships, replace "CSV" with "CSV or Excel" on this page and remove this comment. */}
+
+Export your cap table as CSV. Import reads:
+
+- A Pulley export. Sheet and column names follow Pulley's published cap table template.
+- A Carta export. Column names follow the Cap Table Report fields in Carta's field glossary.
+- A securities ledger: one row per certificate or security, with holder, class and quantity columns, and optional security ID, issue date, price, status and type.
+- A founder sheet with holder, type, share class, quantity, price, issue date, SAFE amount, valuation cap, discount, plan, option type, expiration and vesting columns.
+- A by-class table: one row per holder and one column per class.
+
+## 1. Start the import
+
+Attach the CSV and ask:
+
+```text
+Here's our Pulley export. Move our cap table into Ultrametric for Example Labs, Inc.
+```
+
+The agent finds or creates the company, then calls `reconcile_cap_table` with `mode: "import"` when the company's ledger is empty. With the CLI:
+
+```sh
+ultrametric cap-table import cap-table.csv --company COMPANY_ID
+```
+
+## 2. Review the proposals
+
+The result lists proposed holders, share classes, option plans and securities: stock, options, warrants, SAFEs, notes, exercises and cancellations. Check each of these with your agent:
+
+- **Missing fields.** Each proposal lists the required fields the file did not supply. Provide them from your own records or source documents, such as the charter for authorized shares and the plan document for the reserve.
+- **Unresolved rows.** Rows whose quantities are unreadable, exceed the issued quantity or disagree with the stated outstanding quantity are reported as unresolved instead of guessed.
+- **Skipped rows.** Certificates with no shares outstanding, and converted or cancelled SAFEs and notes, are skipped. A certificate created by a proposed option exercise is skipped because the exercise creates it.
+- **Issues.** Unmapped columns, unsupported security types and map errors are listed.
+
+Stock is proposed with the shares still outstanding. An option or warrant is proposed with its issued quantity, followed by its exercise and cancellation events. A convertible without an interest rate or maturity date is read as a SAFE.
+
+## 3. Confirm and save
+
+When you have reviewed the proposals and supplied the missing values, tell the agent to save. It saves in this order:
+
+1. Holders, as person or legal-entity records.
+2. The issuer, share classes and option plans.
+3. The import again, with maps from names to the saved holder, class and plan IDs, so the securities refer to saved records.
+4. The securities, previewed with `preview_cap_table_update` and saved in batches of up to ten records.
+
+Names alone do not identify holders. The second pass uses the maps you confirmed, so two holders with similar names stay separate unless you merge them.
+
+With the CLI, save classes and plans with `cap-table apply`, then import again with a maps file:
+
+```sh
+ultrametric cap-table import cap-table.csv --company COMPANY_ID --maps maps.json
+ultrametric cap-table import cap-table.csv --company COMPANY_ID --maps maps.json --save
+```
+
+`maps.json` holds `holderMap`, `classMap` and `poolMap` objects from names in the file to saved IDs. `--save` saves the holders and securities that have no missing values or unmapped names, after confirmation. See the CLI 0.5.5 warning on [Set up a cap table](/cap-table/get-started#5-export-to-csv-or-excel) before saving from the CLI.
+
+## Large files
+
+One import response holds up to 100 securities. When there are more, the result names the next source row in `continueAt`, and the agent sends the same file again starting from that row. With the CLI, split files over 60,000 characters into CSV parts that each repeat the header, and pass `--row-offset` so row numbers match the source.
+
+## Compare an export with the saved ledger
+
+After the ledger has holdings, use reconcile mode to compare a new export with it:
+
+```text
+Check our latest Carta export against the cap table in Ultrametric.
+```
+
+The agent calls `reconcile_cap_table` with `mode: "reconcile"` and maps built from the saved holder and class IDs. With the CLI, run `ultrametric cap-table reconcile cap-table.csv --company COMPANY_ID --maps maps.json`.
+
+Reconcile compares stock positions only. It lists matched and differing totals, certificate field differences, positions missing on either side, and proposals: new stock events for positions missing from the ledger, and corrections for certificate differences. Differences in totals get no proposal, because the missing transaction has to be identified from documents. A holder or class that matches only by name is reported as unconfirmed and left out of the comparison until you map it. Reconcile needs the whole table in one request of up to 512 KiB.

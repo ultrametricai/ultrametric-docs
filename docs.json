@@ -26,6 +26,19 @@
         ]
       },
       {
+        "group": "Cap table",
+        "pages": [
+          "cap-table/overview",
+          "cap-table/get-started",
+          "cap-table/import",
+          "cap-table/modelling",
+          "cap-table/history",
+          "cap-table/documents",
+          "cap-table/tools",
+          "cap-table/limits"
+        ]
+      },
+      {
         "group": "CLI",
         "pages": [
           "cli/install",
