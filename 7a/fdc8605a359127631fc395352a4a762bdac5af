@@ -1,0 +1,19 @@
+cap-table/get-started.mdx
+  s_ebad0db058dc86::t_f2eed14c1e9727 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "7afdc8605a359127631fc395352a4a762bdac5af",
+  "prompts": {},
+  "sessions": {
+    "s_ebad0db058dc86": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "267244c5-c0c0-47e8-987d-f68871eef4fd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jude Gomila <jude.gomila@gmail.com>"
+    }
+  }
+}
