@@ -1,0 +1,95 @@
+---
+title: "History, corrections and integrity checks"
+description: "Read the cap table at a past date or as it was recorded, see who changed what, correct entries, and check for problems."
+---
+
+The ledger keeps every revision. Corrections add new revisions with a reason; earlier revisions stay readable.
+
+## Read the cap table at a date
+
+`asOf` selects the effective date. Ownership is computed from the events effective on or before that date.
+
+```text
+Who owned what on 2026-06-30?
+```
+
+```sh
+ultrametric cap-table show --company COMPANY_ID --as-of 2026-06-30
+```
+
+## Read the cap table as it was recorded
+
+`knownAt` selects the records as they were recorded at a past time, so a later correction does not change an earlier reported view. It is an ISO timestamp at least five minutes in the past.
+
+```text
+What did the cap table show on March 1, before we corrected Bo's grant?
+```
+
+```sh
+ultrametric cap-table show --company COMPANY_ID --as-of 2026-03-01 --known-at 2026-03-01T17:00:00Z
+```
+
+Without `knownAt`, reads replay the current corrected records.
+
+## See who changed what
+
+```text
+Who changed Bo Chen's grant, and when?
+```
+
+The agent calls `get_cap_table_audit`. It lists every recorded revision of equity events and holder records, oldest first: the change type (created, corrected, deleted or restored), when it was recorded, who made it, the update and its note, the changed fields, and the full record before and after.
+
+With a start time, the first page also returns the net change between the ledger as recorded then and now. Add a date to see ownership on that date under both versions.
+
+```sh
+ultrametric cap-table audit --company COMPANY_ID --from 2026-11-01T00:00:00Z --as-of 2026-11-30
+```
+
+## Correct an entry
+
+Describe the correction and the reason:
+
+```text
+The price on certificate CS-2 should be $0.0002, not $0.002. The board consent has the right figure.
+```
+
+The agent previews a `cap_correction` record with `preview_cap_table_update` and saves it after you confirm. Every correction needs a reason of up to 1,000 characters and can reference a document in the same company, such as the board consent.
+
+| Correction | Use it to |
+| --- | --- |
+| `amend` | Change fields on an event. |
+| `void` | Mark an event entered in error. Replay skips it. A legal cancellation of a security is a `cancel` event instead. |
+| `reissue` | Void an event and save a replacement in its original position. Later events that referred to it are updated. |
+| `merge_holders` | Merge a duplicate holder into another and move every reference to it. |
+| `holder_identity` | Change a person's or legal entity's name or other identity details. |
+
+After any change, the whole ledger replays. A change that would break a later event, such as a transfer of shares that would no longer exist, is rejected with `CAP_TABLE_INVALID` and a list of the conflicting events. Saved rounds are recomputed on replay, so correcting an event before a round can change that round's allocations. The preview shows this before you save.
+
+## Integrity checks
+
+`get_cap_table` and `preview_cap_table_update` return integrity errors and warnings, each with the event or holder it concerns:
+
+- Duplicate instruments.
+- Price times shares that does not match the recorded amount.
+- Conversion shares that do not match the converted amount.
+- A SAFE funded before it was signed.
+- Vesting past expiry or before its start.
+- Missing conversion terms.
+- A round below a protected class's price with no recorded anti-dilution adjustment or waiver.
+- Holders without instruments.
+- Legal-name mismatches.
+- Issuances without a recorded approval, or approved after the issue date.
+
+```text
+Is anything wrong with our cap table?
+```
+
+Integrity findings are reported for you to review. They do not block a save. Separately, a save is rejected when it would issue shares above a class's authorized shares, grant options above a plan's available reserve, or break a later event.
+
+## Approvals
+
+```text
+Show every issuance and its approval.
+```
+
+`get_cap_table` with `collection: "approvals"` lists issuances, grants, SAFEs, notes, plan and class authorizations, rounds, repricings, accelerations and transfers with the approval recorded on each: board consent, board minutes, stockholder consent or charter, with its date and document. To link an approval to a saved event, the agent saves an `amend` correction with the approval and a reason.

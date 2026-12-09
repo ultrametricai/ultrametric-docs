@@ -5,7 +5,7 @@ description: "Fix sign-in, process access, skill setup, and saved-work problems.
 
 ## The CLI command is missing
 
-Run `ultrametric --version` and `ultrametric --help` in the environment your agent uses. These docs cover 0.4.1. If `process open` or `context` is missing, [update the CLI](/cli/install) and check that the agent uses the expected Node environment.
+Run `ultrametric --version` and `ultrametric --help` in the environment your agent uses. The [CLI commands](/cli/commands) page names the release it covers. If `process open` or `context` is missing, [update the CLI](/cli/install) and check that the agent uses the expected Node environment.
 
 ## Sign-in fails or returns AUTH_REQUIRED
 
@@ -24,6 +24,12 @@ For a known ID, MCP `status` with `processId` reports `releaseAccess` and `avail
 Check the selected organization and your [context permissions](/mcp/authentication). Ask a workspace administrator to review access if needed.
 
 If the information was saved with CLI `companies` or `assessments`, look in local storage. Those files are not automatically synchronized to hosted context.
+
+## Cap table access is denied
+
+`FORBIDDEN` on a cap table request means your role lacks protected access. Check the selected organization, then ask a workspace owner or admin to do the work or change your role. Reconnecting does not add permissions. See [who can use the cap table](/cap-table/overview#who-can-use-it).
+
+If you are an employee or investor and `equity list` does not show your holdings, sign in with the verified email the company linked to you. If that does not work, ask the company to check the link.
 
 ## A save timed out or conflicted
 

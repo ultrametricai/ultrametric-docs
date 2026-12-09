@@ -1,6 +1,6 @@
 ---
 title: "CLI commands"
-description: "Commands, arguments, and options for Ultrametric 0.5.1."
+description: "Commands, arguments, and options for Ultrametric 0.5.6."
 ---
 
 Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).
@@ -20,6 +20,7 @@ ultrametric [options] [command]
 | `--no-json` | Use text output even when settings default to JSON. |  | No |
 | `--data-dir <directory>` | User home for settings, logs, and data (or ULTRAMETRIC_DATA_DIR). |  | No |
 | `--environment <environment>` | API and login environment; local records stay in the selected data directory. | production, staging | No |
+| `--local-runtime <file>` | Use the API local service at 127.0.0.1 with the token in its private runtime file. |  | No |
 
 ## ultrametric auth
 
@@ -72,6 +73,7 @@ ultrametric init [options]
 | Option | Meaning | Choices | Required |
 | --- | --- | --- | --- |
 | `--project` | Install in the current project instead of the user home. |  | No |
+| `--journey <uuid>` | Attribute setup to an Ultrametric website handoff. |  | No |
 | `--path <directory>` | Install in this existing project directory instead of the user home. |  | No |
 | `--agent <agent>` | Agent skill location to install. | all, codex, claude | No |
 | `--dry-run` | Preview changes without writing skills, settings, or logs. |  | No |
@@ -88,6 +90,7 @@ ultrametric process [options] [command] [id]
 | Option | Meaning | Choices | Required |
 | --- | --- | --- | --- |
 | `--process-version <number>` | Published process version (defaults to latest). |  | No |
+| `--source <path>` | Require source identity and hashes from a JSON file; use - for stdin. |  | No |
 | `--path <directory>` | Local project context for company-profile or ai-native-assessment. |  | No |
 | `--company <uuid>` | Resume a local company-profile record. |  | No |
 | `--project <name>` | Project display name for ai-native-assessment. |  | No |
@@ -116,6 +119,7 @@ ultrametric process get [options] <id>
 | Option | Meaning | Choices | Required |
 | --- | --- | --- | --- |
 | `--process-version <number>` | Published process version (defaults to latest). |  | No |
+| `--source <path>` | Require source identity and hashes from a JSON file; use - for stdin. |  | No |
 | `--path <directory>` | Local project context for company-profile or ai-native-assessment. |  | No |
 | `--company <uuid>` | Resume a local company-profile record. |  | No |
 | `--project <name>` | Project display name for ai-native-assessment. |  | No |
@@ -130,7 +134,11 @@ ultrametric process open [options] <id>
 
 | Option | Meaning | Choices | Required |
 | --- | --- | --- | --- |
+| `--process-version <number>` | Require this process version for the new or resumed run. |  | No |
+| `--source <path>` | Require source identity and hashes from a JSON file; use - for stdin. |  | No |
 | `--company <uuid>` | Hosted company ID returned by context get. |  | No |
+| `--create-company` | Create a hosted company for this run. |  | No |
+| `--company-name <name>` | Legal name of the company to create. |  | No |
 | `--organization <id>` | Require the organization selected for this login. |  | No |
 | `--period <period>` | Recurring run period; omit for the default run. |  | No |
 
@@ -339,9 +347,405 @@ ultrametric actions set [options] <assessment-id> <action-id>
 | `--status <status>` | New action state. | proposed, planned, in_progress, done, dismissed | Yes |
 | `--revision <number>` | Expected current revision, from assessments show. |  | Yes |
 
+## ultrametric knowledge
+
+Find situations, startup materials, lore, and published rankings through the API.
+
+```text
+ultrametric knowledge [options] [command]
+```
+
+## ultrametric knowledge list
+
+Search a supported collection.
+
+```text
+ultrametric knowledge list [options] <collection>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--arena <id>` | Arena ID; required for rankings, vendors, and comparisons. |  | No |
+| `--limit <number>` | Items per page, from 1 to 25. |  | No |
+| `--after <cursor>` | Cursor from the preceding result with the same selectors. |  | No |
+| `--source-revision <sha>` | Require the returned public source commit. |  | No |
+| `--topic <id>` | Collection topic; detail accepts a ranking story theme or group. |  | No |
+| `--query <text>` | Case-insensitive substring in collection search text. |  | No |
+| `--school <id>` | Exact lore school ID. |  | No |
+
+## ultrametric knowledge get
+
+Read an exact record ID and its sources.
+
+```text
+ultrametric knowledge get [options] <collection> <id>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--arena <id>` | Arena ID; required for rankings, vendors, and comparisons. |  | No |
+| `--limit <number>` | Items per page, from 1 to 25. |  | No |
+| `--after <cursor>` | Cursor from the preceding result with the same selectors. |  | No |
+| `--source-revision <sha>` | Require the returned public source commit. |  | No |
+| `--topic <id>` | Collection topic; detail accepts a ranking story theme or group. |  | No |
+
+## ultrametric cap-table
+
+Read, change and model a hosted cap table through the API.
+
+```text
+ultrametric cap-table [options] [command]
+```
+
+## ultrametric cap-table schema
+
+Read the API input schema for a cap table command.
+
+```text
+ultrametric cap-table schema [options] <command>
+```
+
+## ultrametric cap-table show
+
+Show dated ownership: issued, options, fully diluted and percentages.
+
+```text
+ultrametric cap-table show [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--known-at <timestamp>` | Show the ledger as recorded at this ISO time. |  | No |
+| `--query <text>` | Filter rows by holder name. |  | No |
+| `--collection <collection>` | Page one collection. | rows, securities, events, holders, rounds | No |
+| `--after <cursor>` | Cursor from the previous page; requires --collection and --ledger-revision. |  | No |
+| `--ledger-revision <sha>` | Require this ledger revision. |  | No |
+| `--limit <number>` | Items per collection, from 1 to 100. |  | No |
+| `--as-converted` | Add ownership with SAFEs and notes converted; without a price they convert at their caps. |  | No |
+| `--price-per-share <usd>` | Assumed financing price for the as-converted view. |  | No |
+| `--note-cap-basis <basis>` | Note cap basis for the as-converted view (API default pre_money). | pre_money, post_money | No |
+| `--note-interest <treatment>` | Note interest in the as-converted view (API default convert). | convert, exclude | No |
+
+## ultrametric cap-table preview
+
+Validate equity records and show ownership after them. Saves nothing.
+
+```text
+ultrametric cap-table preview [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--file <path>` | JSON array of cap_event or cap_correction records, or \{ "records": [...] \}; use - for stdin. |  | Yes |
+| `--ledger-revision <sha>` | Require this ledger revision. |  | No |
+
+## ultrametric cap-table apply
+
+Preview equity records, confirm, then save them to the ledger.
+
+```text
+ultrametric cap-table apply [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--file <path>` | JSON array of up to 10 records, or \{ "records": [...] \}; use - for stdin. |  | Yes |
+| `--ledger-revision <sha>` | Require this ledger revision. |  | No |
+| `--note <text>` | Update text and source for the saved change. |  | No |
+| `-y, --yes` | Save without the interactive confirmation. |  | No |
+
+## ultrametric cap-table round
+
+Model a priced round, or a secondary sale or tender offer from --file, and show dilution. Saves nothing.
+
+```text
+ultrametric cap-table round [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--file <path>` | Round terms, or the full model input with round, antiDilution or liquidity, as JSON; use - for stdin. Cannot be combined with term options. |  | No |
+| `--class <uuid>` | Preferred class for the round. |  | No |
+| `--pool <uuid>` | Plan that receives the pool top-up. |  | No |
+| `--pre-money <amount>` | Pre-money valuation in USD. |  | No |
+| `--pool-target <percent>` | Unallocated pool after the round, from 0 to 50. |  | No |
+| `--pool-basis <basis>` | Pool target basis. | all_plans, selected_plan | No |
+| `--invest <holder=amount>` | Recorded holder ID and USD amount; repeat for each investor. |  | No |
+| `--invest-new <name=amount>` | Hypothetical investor not yet recorded, by name, and USD amount; repeat for each. |  | No |
+
+## ultrametric cap-table waterfall
+
+Model exit proceeds by holder and class. Saves nothing.
+
+```text
+ultrametric cap-table waterfall [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--exit <amount>` | Exit value in USD. |  | No |
+| `--from <amount>` | Lowest exit value for a range. |  | No |
+| `--to <amount>` | Highest exit value for a range. |  | No |
+| `--steps <number>` | Points in the range, from 1 to 100. |  | No |
+| `--exercise-mode <mode>` | Option exercise treatment. | gross, net | No |
+| `--unvested <treatment>` | Unvested awards at exit. | accelerate, cancel | No |
+| `--file <path>` | Extra API input as JSON, for example classTerms, deductions or notes; use - for stdin. |  | No |
+| `--ledger-revision <sha>` | Require this ledger revision. |  | No |
+
+## ultrametric cap-table 409a
+
+Prototype a 409A-style allocation. Not a valuation or strike price. Saves nothing.
+
+```text
+ultrametric cap-table 409a [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--file <path>` | JSON with method and dlom, and optional commonClassId and classTerms; use - for stdin. |  | Yes |
+| `--ledger-revision <sha>` | Require this ledger revision. |  | No |
+
+## ultrametric cap-table import
+
+Propose ledger records from a CSV or XLSX cap table. Saves only with --save.
+
+```text
+ultrametric cap-table import [options] <file>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--layout <layout>` | Sheet layout (detected by default). | securities, by_class | No |
+| `--maps <path>` | JSON with holderMap, classMap and other maps from names to saved IDs. |  | No |
+| `--row-offset <number>` | Rows before this part of a split CSV, so row numbers match the source. |  | No |
+| `--save` | Save the ready holders and securities after confirmation. |  | No |
+| `-y, --yes` | Save without the interactive confirmation. |  | No |
+
+## ultrametric cap-table reconcile
+
+Compare a CSV or XLSX cap table with the saved ledger. Saves nothing.
+
+```text
+ultrametric cap-table reconcile [options] <file>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--layout <layout>` | Sheet layout (detected by default). | securities, by_class | No |
+| `--maps <path>` | JSON with holderMap, classMap and other maps from names to saved IDs. |  | No |
+
+## ultrametric cap-table audit
+
+Show who changed equity and holder records, and when.
+
+```text
+ultrametric cap-table audit [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--from <timestamp>` | Changes recorded after this ISO time; returns the net change. |  | No |
+| `--to <timestamp>` | Changes recorded up to this ISO time (defaults to now). |  | No |
+| `--record <uuid>` | Changes to one record. |  | No |
+| `--as-of <date>` | With --from, compare ownership on this effective date. |  | No |
+| `--after <cursor>` | Cursor from the previous page. |  | No |
+| `--limit <number>` | Changes per page, from 1 to 100. |  | No |
+
+## ultrametric cap-table resume
+
+Resend an uncertain save with its update key and save the remaining batches.
+
+```text
+ultrametric cap-table resume [options] <file>
+```
+
+## ultrametric cap-table export
+
+Save a CSV or XLSX cap table as a protected draft document and download it.
+
+```text
+ultrametric cap-table export [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from context get. |  | Yes |
+| `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
+| `--format <format>` | File format. | csv, xlsx | Yes |
+| `--out <path>` | New local file (defaults to the document name). Existing files are not replaced. |  | No |
+| `--ledger-revision <sha>` | Export this ledger revision; use it with --update-key to retry. |  | No |
+| `--update-key <uuid>` | Retry an uncertain export with its update key. |  | No |
+| `-y, --yes` | Save without the interactive confirmation. |  | No |
+
+## ultrametric equity
+
+Read and act on your own equity, or manage stakeholder access for a company.
+
+```text
+ultrametric equity [options] [command]
+```
+
+## ultrametric equity list
+
+List your own securities, vesting, exercisable shares, acceptances and exercise requests.
+
+```text
+ultrametric equity list [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Only this company. |  | No |
+| `--as-of <date>` | Vesting date as YYYY-MM-DD (defaults to today). |  | No |
+| `--after <cursor>` | Next page cursor from a previous result. |  | No |
+
+## ultrametric equity accept
+
+Accept one of your grants. Records your account, email and time.
+
+```text
+ultrametric equity accept [options] <securityId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--holder <uuid>` | Your holder ID, when you hold through more than one holder in the company. |  | No |
+| `--yes` | Skip the confirmation prompt. |  | No |
+
+## ultrametric equity request-exercise
+
+Request exercise of a vested option or warrant. The company approves or rejects it.
+
+```text
+ultrametric equity request-exercise [options] <securityId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--holder <uuid>` | Your holder ID, when you hold through more than one holder in the company. |  | No |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--shares <number>` | Shares to exercise. |  | Yes |
+| `--method <method>` | Exercise method. | cash, net, cashless | No |
+
+## ultrametric equity documents
+
+List documents linked to your securities, or download one to a new private file.
+
+```text
+ultrametric equity documents [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--holder <uuid>` | Your holder ID, when you hold through more than one holder in the company. |  | No |
+| `--download <documentId>` | Document to download. |  | No |
+| `--revision <number>` | Document revision (defaults to the latest linked revision). |  | No |
+| `--out <file>` | New file path (defaults to the document name). Existing files are not replaced. |  | No |
+
+## ultrametric equity resume
+
+Resend an uncertain exercise request with its request ID.
+
+```text
+ultrametric equity resume [options] <file>
+```
+
+## ultrametric equity invite
+
+Link a holder to the email the holder signs in with. Sends no email.
+
+```text
+ultrametric equity invite [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--holder <uuid>` | Holder ID (person or legal entity) from cap-table show --json. |  | Yes |
+| `--email <email>` | Email the holder verifies at sign-in. |  | Yes |
+
+## ultrametric equity status
+
+List invitations with claims, acceptances and exercise requests.
+
+```text
+ultrametric equity status [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--holder <uuid>` | Only this holder. |  | No |
+| `--after <cursor>` | Next page cursor from a previous result. |  | No |
+
+## ultrametric equity approve
+
+Approve an exercise request with its saved exercise cap event.
+
+```text
+ultrametric equity approve [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request <uuid>` | Request ID from equity status. |  | Yes |
+| `--event <uuid>` | ID of the saved exercise cap event for the same security and shares. |  | Yes |
+
+## ultrametric equity reject
+
+Reject an exercise request with a reason.
+
+```text
+ultrametric equity reject [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request <uuid>` | Request ID from equity status. |  | Yes |
+| `--reason <text>` | Reason the holder sees, up to 1000 characters. |  | Yes |
+
+## ultrametric equity revoke
+
+End a holder's access and reject its pending exercise requests.
+
+```text
+ultrametric equity revoke [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--holder <uuid>` | Holder ID. |  | Yes |
+
 ## ultrametric arena
 
-Read vendor ratings and cited evidence directly from ProductArena.
+Read open vendor rankings and cited evidence from ultrametric.ai.
 
 ```text
 ultrametric arena [options] [command]
@@ -401,7 +805,7 @@ ultrametric config show [options]
 
 ## ultrametric config set
 
-Set output text|json or logging true|false for all projects.
+Set output text\|json or logging true\|false for all projects.
 
 ```text
 ultrametric config set [options] <key> <value>

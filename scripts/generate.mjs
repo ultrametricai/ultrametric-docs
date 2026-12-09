@@ -41,6 +41,7 @@ if (!cliOnly) {
 }
 const frontmatter = (title, description) => `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n---\n\n`;
 const cell = text => String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
+const prose = text => cell(text).replace(/[{}<>]/g, character => `\\${character}`);
 const code = value => `\`${cell(typeof value === 'string' ? value : JSON.stringify(value))}\``;
 function schemaType(schema) {
   const alternatives = schema.anyOf ?? schema.oneOf;
@@ -82,10 +83,10 @@ let commands = frontmatter('CLI commands', `Commands, arguments, and options for
 commands += 'Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).\n\n';
 function walk(command, parent = '') {
   const name = `${parent} ${command.name}`.trim();
-  commands += `## ${name}\n\n${command.description}\n\n\`\`\`text\n${name} ${command.usage}\n\`\`\`\n\n`;
+  commands += `## ${name}\n\n${prose(command.description)}\n\n\`\`\`text\n${name} ${command.usage}\n\`\`\`\n\n`;
   if (command.options.length) {
     commands += '| Option | Meaning | Choices | Required |\n| --- | --- | --- | --- |\n';
-    for (const option of command.options) commands += `| \`${cell(option.flags)}\` | ${cell(option.description)} | ${cell(option.choices?.join(', '))} | ${option.required ? 'Yes' : 'No'} |\n`;
+    for (const option of command.options) commands += `| \`${cell(option.flags)}\` | ${prose(option.description)} | ${cell(option.choices?.join(', '))} | ${option.required ? 'Yes' : 'No'} |\n`;
     commands += '\n';
   }
   for (const child of command.commands) walk(child, name);

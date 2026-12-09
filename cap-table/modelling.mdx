@@ -1,0 +1,98 @@
+---
+title: "Model rounds, exits and common stock value"
+description: "Preview priced rounds, secondary sales, tender offers, exit waterfalls and a prototype 409A-style allocation."
+---
+
+Modelling tools replay the ledger at a date, apply the terms you give, and return the result. They never save. When a model returns records, such as a round you decide to close, the agent previews and saves them separately after you confirm.
+
+Class terms such as liquidation preference, participation, seniority, conversion ratio and anti-dilution type are read from the ledger's class records. Terms the ledger does not hold are inputs.
+
+## Priced rounds
+
+```text
+Model a $5M seed at a $20M pre-money with a 10% unallocated pool after the round.
+```
+
+The agent calls `model_cap_table_round`. The result shows the price per share, new shares, the pool top-up, dilution for every holder, SAFEs converting in the round and residual cash. Investors can be recorded holders, or new investors named in the request with an amount. Save a new investor as a person or legal entity before saving the round.
+
+With the CLI:
+
+```sh
+ultrametric cap-table round --company COMPANY_ID --class CLASS_ID --pool POOL_ID \
+  --pre-money 20000000 --pool-target 10 --invest-new "Example Ventures=5000000"
+```
+
+The pool target can be measured against all option plans (`all_plans`, the default) or the named plan alone (`selected_plan`).
+
+### Pro rata rights
+
+```text
+Model the Series A with our pro rata holders taking up their full allocation and Example Ventures leading.
+```
+
+List each rights holder with a basis (fully diluted by default), a take-up of full, partial with an amount, or none, an optional super pro rata multiple, and an amount for unsubscribed shares. A SAFE with a pro rata side letter takes up its pro rata in full unless you say otherwise. Pro rata purchases close at the initial closing and are carved out of the non-lead investors first. The result lists each holder's pro rata allocation and any cutbacks.
+
+### Multiple closings
+
+```text
+Add a second closing in March at the same price for Example Angels with $500K.
+```
+
+Later closings are at the same price as the initial closing. The pool top-up can go entirely to the initial closing or be spread across closings by shares sold. The result shows purchases, the pool top-up, anti-dilution and ownership for each closing, with the records to save on that date.
+
+### Anti-dilution
+
+When a round prices below an outstanding preferred class's conversion price, the model applies that class's recorded anti-dilution type: broad-based weighted average, narrow-based weighted average or full ratchet. You can add other issuances in the adjustment, mark exempt issuances, and record requisite-holder waivers. The result lists each adjustment, its assumptions and the class term records to save with the round.
+
+### Pay-to-play
+
+Holders who buy less than their pro rata share of the round can convert all their preferred, or only the shortfall portion, into a common class at the pre-round conversion price. Give the purchase window's last day when there are several closings, and group affiliated holders so they count as one. The result lists the conversion for each holding.
+
+Round modelling does not convert pre-money SAFEs or outstanding notes. Record their reviewed conversion events first.
+
+## Secondary sales and tender offers
+
+```text
+Model Ada Park selling 100,000 shares to Example Fund at $3.00, with the company waiving its ROFR.
+```
+
+A secondary transfer moves shares from a seller's stock to a buyer through the company right of first refusal (exercised, waived or partial), investor secondary refusal elections and co-sale elections, each with its document reference.
+
+```text
+Run a company tender for up to $2M of common at $3.00, pro rata across tendering holders.
+```
+
+A tender offer takes a price, a maximum share count or amount, eligible classes and holders, per-holder caps, the buyers (the company or a third party) and how purchases are allocated (priority or pro rata). Holdings, vested shares and exercise prices come from the ledger. Optional inputs such as fair market value and company surplus add checks to the result.
+
+Both return ownership before and after, and the records to save if you go ahead. With the CLI, pass the `liquidity` input to `ultrametric cap-table round --company COMPANY_ID --file liquidity.json`; run `ultrametric cap-table schema round --json` for its format.
+
+## Exit waterfall
+
+```text
+What does each holder get in a $50M sale?
+```
+
+The agent calls `model_waterfall`. The result shows proceeds by holder and class, breakpoints and tranches, at one exit value or across a range of values.
+
+```sh
+ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000
+ultrametric cap-table waterfall --company COMPANY_ID --from 10000000 --to 100000000 --steps 10
+```
+
+Options with unvested shares need a treatment at exit (accelerate or cancel). SAFEs need a post-money cap and a resolved MFN election. Notes repay principal plus simple interest unless you give their conversion shares. A term you pass that differs from a recorded class term returns `CAP_TABLE_TERMS_CONFLICT`.
+
+## 409A-style allocation
+
+```text
+Estimate the common stock value with an OPM backsolve from our last round.
+```
+
+The agent calls `model_409a_prototype`. It allocates equity value across classes with an OPM forward solve, OPM backsolve, PWERM or a hybrid, and applies a discount for lack of marketability (Finnerty, Chaffe or a stated rate). A backsolve without a calibration uses the latest recorded round's class and price. Volatility, term, rates, scenarios and probabilities are inputs.
+
+This is a prototype allocation. It is not a 409A valuation and not a strike price. Every result carries `prototype`, `notAValuation`, `notAStrikePrice` and `needsReview`. Use a qualified independent appraiser for a 409A valuation.
+
+```sh
+ultrametric cap-table 409a --company COMPANY_ID --file method.json
+```
+
+Run `ultrametric cap-table schema 409a --json` for the input format of `method.json`.
