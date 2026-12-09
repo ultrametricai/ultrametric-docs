@@ -15,11 +15,22 @@ Show me our cap table as of today, fully diluted, with the option pool.
 
 ## Who can use it
 
-Cap tables are available to every signed-in Ultrametric organization. Each organization sees only its own companies. A request for another organization's company returns `COMPANY_NOT_FOUND`, and its records, runs and files are not returned.
+The cap table feature is on for every Ultrametric organization. Your role in the organization decides whether you can use it:
 
-Cap table data is protected company context. Reading, previewing and modelling need `context:read` and `context:protected:read`. Saving ledger records also needs `context:write` and `context:protected:write`. By default, organization owners and admins have these permissions, and members and viewers do not. See [account and organization access](/mcp/authentication).
+| Action | Permissions | Roles that have them |
+| --- | --- | --- |
+| Read, preview, model, compare an export or view change history | `context:read` and `context:protected:read` | Owner and Admin |
+| Save ledger records, export, or generate equity documents | The read permissions, plus `context:write` and `context:protected:write` | Owner and Admin |
 
-If the cap table tools are missing from your connection, or the API returns `Cap tables are not available for this account.`, check that you are signed in to the intended organization.
+Members and Viewers do not have the protected permissions, so these requests return `FORBIDDEN`. Ask a workspace owner or admin for help. See [cap table access is denied](/troubleshooting#cap-table-access-is-denied).
+
+Each organization sees only its own companies. A request for another organization's company returns `COMPANY_NOT_FOUND`, and its records, runs and files are not returned.
+
+### Employees and investors
+
+A holder can see their own equity without a role in the company's organization. An owner or admin links the holder to an email address. The holder then signs in to Ultrametric with that verified email and asks their agent to list their equity, or runs `ultrametric equity list`. The first account to use the link claims it, and the company can revoke it.
+
+Holders see only their own securities. They can accept grants, request exercises and read documents linked to their securities. Other holders, company totals and ownership percentages are not shown.
 
 ## What you can do
 

@@ -25,6 +25,12 @@ Check the selected organization and your [context permissions](/mcp/authenticati
 
 If the information was saved with CLI `companies` or `assessments`, look in local storage. Those files are not automatically synchronized to hosted context.
 
+## Cap table access is denied
+
+`FORBIDDEN` on a cap table request means your role lacks protected access. Check the selected organization, then ask a workspace owner or admin to do the work or change your role. Reconnecting does not add permissions. See [who can use the cap table](/cap-table/overview#who-can-use-it).
+
+If you are an employee or investor and `equity list` does not show your holdings, sign in with the verified email the company linked to you. If that does not work, ask the company to check the link.
+
 ## A save timed out or conflicted
 
 Retry an uncertain save with the exact same input and update key. Do not create another update key for that retry. After a conflict, read current state and use the current record revision when preparing a new change. See [save progress](/guides/save-progress).

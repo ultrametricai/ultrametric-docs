@@ -27,7 +27,7 @@ Ownership, round allocation, pro rata, anti-dilution, secondary sales and tender
 ## Data handling
 
 - **Organization isolation.** Every cap table operation is scoped to your organization from your verified sign-in, and the database enforces that scope on every ledger, record, run and file. Another organization's company returns `COMPANY_NOT_FOUND`.
-- **Protected access.** Cap table records, exports and generated documents are protected company context. Only members with protected read and write permissions can read or change them.
+- **Protected access.** Cap table records, exports and generated documents are protected company context. Reading them needs `context:protected:read`, and saving or exporting also needs `context:protected:write`. The Owner and Admin roles have both. A linked holder can read only their own securities and the documents linked to them.
 - **Revisions.** Records are never overwritten. Each change adds a revision that records who made it and when; corrections also record a reason. Deletions record a tombstone.
 - **Sensitive values.** Do not send SSNs, tax identification numbers, banking credentials or other secrets. Known patterns are rejected before storage.
 - **Your connection.** Removing the plugin does not delete hosted records.
