@@ -96,9 +96,3 @@ ultrametric cap-table export --company COMPANY_ID --format xlsx --out cap-table.
 The CLI asks for confirmation, checks the downloaded file's size and SHA-256, and writes a new file. It does not replace an existing file.
 
 Export files are reports of the ledger. They are not executed instruments.
-
-{/* TODO(owner): remove this warning after a CLI release that opens set-up-cap-table for cap-table saves (ultrametric-cli PR 44) is published. */}
-
-<Warning>
-In CLI 0.5.5, `cap-table apply`, `cap-table import --save` and `cap-table export` open a run for a process that is not in the production catalog and return `PROCESS_NOT_FOUND`. Reads, previews, imports without `--save` and models work. To save from a terminal, open a run with `ultrametric process open set-up-cap-table --company COMPANY_ID --json` and save the previewed records with `ultrametric context save --file update.json --json`, or use MCP.
-</Warning>

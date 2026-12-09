@@ -1,6 +1,6 @@
 ---
 title: "CLI commands"
-description: "Commands, arguments, and options for Ultrametric 0.5.5."
+description: "Commands, arguments, and options for Ultrametric 0.5.6."
 ---
 
 Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).
@@ -20,6 +20,7 @@ ultrametric [options] [command]
 | `--no-json` | Use text output even when settings default to JSON. |  | No |
 | `--data-dir <directory>` | User home for settings, logs, and data (or ULTRAMETRIC_DATA_DIR). |  | No |
 | `--environment <environment>` | API and login environment; local records stay in the selected data directory. | production, staging | No |
+| `--local-runtime <file>` | Use the API local service at 127.0.0.1 with the token in its private runtime file. |  | No |
 
 ## ultrametric auth
 
@@ -461,7 +462,7 @@ ultrametric cap-table apply [options]
 
 ## ultrametric cap-table round
 
-Model a priced round and show dilution. Saves nothing.
+Model a priced round, or a secondary sale or tender offer from --file, and show dilution. Saves nothing.
 
 ```text
 ultrametric cap-table round [options]
@@ -471,7 +472,7 @@ ultrametric cap-table round [options]
 | --- | --- | --- | --- |
 | `--company <uuid>` | Hosted company ID from context get. |  | Yes |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
-| `--file <path>` | Round terms as JSON; use - for stdin. Cannot be combined with term options. |  | No |
+| `--file <path>` | Round terms, or the full model input with round, antiDilution or liquidity, as JSON; use - for stdin. Cannot be combined with term options. |  | No |
 | `--class <uuid>` | Preferred class for the round. |  | No |
 | `--pool <uuid>` | Plan that receives the pool top-up. |  | No |
 | `--pre-money <amount>` | Pre-money valuation in USD. |  | No |
@@ -744,7 +745,7 @@ ultrametric equity revoke [options]
 
 ## ultrametric arena
 
-Read vendor ratings and cited evidence directly from ProductArena.
+Read open vendor rankings and cited evidence from ultrametric.ai.
 
 ```text
 ultrametric arena [options] [command]

@@ -37,7 +37,7 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 | `cap-table apply` | Preview up to ten records, confirm, then save them. | Yes | `ultrametric cap-table apply --company COMPANY_ID --file records.json` |
 | `cap-table import` | Propose records from a CSV file; `--save` saves the ready holders and securities after confirmation. | With `--save` | `ultrametric cap-table import cap-table.csv --company COMPANY_ID` |
 | `cap-table reconcile` | Compare a CSV file with the saved ledger. | No | `ultrametric cap-table reconcile cap-table.csv --company COMPANY_ID --maps maps.json` |
-| `cap-table round` | Model a priced round. | No | `ultrametric cap-table round --company COMPANY_ID --class CLASS_ID --pool POOL_ID --pre-money 20000000 --pool-target 10 --invest HOLDER_ID=5000000` |
+| `cap-table round` | Model a priced round, or a secondary sale or tender offer from `--file`. | No | `ultrametric cap-table round --company COMPANY_ID --class CLASS_ID --pool POOL_ID --pre-money 20000000 --pool-target 10 --invest HOLDER_ID=5000000` |
 | `cap-table waterfall` | Model exit proceeds at one value or a range. | No | `ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000` |
 | `cap-table 409a` | Prototype 409A-style allocation. Not a valuation or strike price. | No | `ultrametric cap-table 409a --company COMPANY_ID --file method.json` |
 | `cap-table audit` (alias `history`) | Show who changed equity and holder records, and when. | No | `ultrametric cap-table audit --company COMPANY_ID --from 2026-11-01T00:00:00Z` |
@@ -45,7 +45,7 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 | `cap-table resume` | Resend an uncertain save from its retry file and save the remaining batches. | Yes | `ultrametric cap-table resume RETRY_FILE` |
 | `cap-table schema` | Print the input schema for a command's `--file`. | No | `ultrametric cap-table schema round --json` |
 
-Commands that save ask for confirmation. Add `--yes` to skip it; `--json` never prompts, so it requires `--yes`. Before each save, the CLI writes the exact request to a private retry file. After an uncertain result, the error names that file, and `cap-table resume` resends it with the same update key. See the CLI 0.5.5 warning on [Set up a cap table](/cap-table/get-started#5-export-to-csv-or-excel).
+Commands that save ask for confirmation. Add `--yes` to skip it; `--json` never prompts, so it requires `--yes`. Before each save, the CLI writes the exact request to a private retry file. After an uncertain result, the error names that file, and `cap-table resume` resends it with the same update key.
 
 The `equity` commands (`list`, `accept`, `request-exercise`, `documents`, `invite`, `status`, `approve`, `reject`, `revoke`, `resume`) call the same operation as `stakeholder_equity`.
 

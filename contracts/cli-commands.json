@@ -37,6 +37,12 @@
           "production",
           "staging"
         ]
+      },
+      {
+        "flags": "--local-runtime <file>",
+        "description": "Use the API local service at 127.0.0.1 with the token in its private runtime file.",
+        "required": false,
+        "choices": null
       }
     ],
     "commands": [
@@ -862,7 +868,7 @@
           },
           {
             "name": "round",
-            "description": "Model a priced round and show dilution. Saves nothing.",
+            "description": "Model a priced round, or a secondary sale or tender offer from --file, and show dilution. Saves nothing.",
             "usage": "[options]",
             "options": [
               {
@@ -879,7 +885,7 @@
               },
               {
                 "flags": "--file <path>",
-                "description": "Round terms as JSON; use - for stdin. Cannot be combined with term options.",
+                "description": "Round terms, or the full model input with round, antiDilution or liquidity, as JSON; use - for stdin. Cannot be combined with term options.",
                 "required": false,
                 "choices": null
               },
@@ -1534,7 +1540,7 @@
       },
       {
         "name": "arena",
-        "description": "Read vendor ratings and cited evidence directly from ProductArena.",
+        "description": "Read open vendor rankings and cited evidence from ultrametric.ai.",
         "usage": "[options] [command]",
         "options": [],
         "commands": [
