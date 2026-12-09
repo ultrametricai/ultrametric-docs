@@ -14,7 +14,7 @@ These tools are added to the [general MCP tools](/mcp/tools) in every organizati
 | `get_cap_table` | Read dated ownership, holders, securities, events, rounds or approvals, with integrity findings. Optional as-converted view. | No | "Show the cap table as of today, fully diluted." |
 | `preview_cap_table_update` | Validate up to ten ledger records or corrections and show ownership after them. Returns the ledger revision to save against. | No | "Preview a 250,000-share ISO grant to Bo Chen at $0.10." |
 | `save_update` | Save previewed records with the previewed ledger revision. Also saves holders and other company context. | Yes | "Save that grant." |
-| `reconcile_cap_table` | Propose ledger records from a CSV export (`mode: "import"`), or compare an export with the saved ledger (`mode: "reconcile"`). | No | "Here's our Carta export. Move our cap table into Ultrametric." |
+| `reconcile_cap_table` | Propose ledger records from an Excel or CSV export (`mode: "import"`), or compare the stock in an export with the saved ledger (`mode: "reconcile"`). | No | "Here's our Carta export. Move our cap table into Ultrametric." |
 | `model_cap_table_round` | Model a priced round with pro rata, closings, anti-dilution and pay-to-play, or a secondary sale or tender offer. | No | "Model a $5M seed at $20M pre-money with a 10% pool." |
 | `model_waterfall` | Model exit proceeds by holder and class, with breakpoints, at one or several exit values. | No | "What does each holder get in a $50M sale?" |
 | `model_409a_prototype` | Prototype 409A-style allocation with OPM, PWERM or hybrid and a marketability discount. Not a valuation or strike price. | No | "Estimate common stock value with an OPM backsolve." |
@@ -35,8 +35,8 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 | `cap-table show` | Show dated ownership; `--as-converted`, `--price-per-share`, `--known-at`. | No | `ultrametric cap-table show --company COMPANY_ID --as-of 2026-11-30` |
 | `cap-table preview` | Validate records from a JSON file and show ownership after them. | No | `ultrametric cap-table preview --company COMPANY_ID --file records.json` |
 | `cap-table apply` | Preview up to ten records, confirm, then save them. | Yes | `ultrametric cap-table apply --company COMPANY_ID --file records.json` |
-| `cap-table import` | Propose records from a CSV file; `--save` saves the ready holders and securities after confirmation. | With `--save` | `ultrametric cap-table import cap-table.csv --company COMPANY_ID` |
-| `cap-table reconcile` | Compare a CSV file with the saved ledger. | No | `ultrametric cap-table reconcile cap-table.csv --company COMPANY_ID --maps maps.json` |
+| `cap-table import` | Propose records from an Excel or CSV file; `--save` saves the ready holders and securities after confirmation. | With `--save` | `ultrametric cap-table import cap-table.xlsx --company COMPANY_ID` |
+| `cap-table reconcile` | Compare the stock in an Excel or CSV file with the saved ledger. | No | `ultrametric cap-table reconcile cap-table.xlsx --company COMPANY_ID --maps maps.json` |
 | `cap-table round` | Model a priced round, or a secondary sale or tender offer from `--file`. | No | `ultrametric cap-table round --company COMPANY_ID --class CLASS_ID --pool POOL_ID --pre-money 20000000 --pool-target 10 --invest HOLDER_ID=5000000` |
 | `cap-table waterfall` | Model exit proceeds at one value or a range. | No | `ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000` |
 | `cap-table 409a` | Prototype 409A-style allocation. Not a valuation or strike price. | No | `ultrametric cap-table 409a --company COMPANY_ID --file method.json` |
