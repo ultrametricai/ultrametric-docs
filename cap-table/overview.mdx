@@ -22,15 +22,17 @@ The cap table feature is on for every Ultrametric organization. Your role in the
 | Read, preview, model, compare an export's stock or view change history | `context:read` and `context:protected:read` | Owner and Admin |
 | Save ledger records, export, or generate equity documents | The read permissions, plus `context:write` and `context:protected:write` | Owner and Admin |
 
-Members and Viewers do not have the protected permissions, so these requests return `FORBIDDEN`. Ask a workspace owner or admin for help. See [cap table access is denied](/troubleshooting#cap-table-access-is-denied).
+Members and Viewers do not have the protected permissions, so these requests return `FORBIDDEN` with a message that an Owner or Admin role is needed. They can still see their own equity, as described below. See [cap table access is denied](/troubleshooting#cap-table-access-is-denied).
 
 Each organization sees only its own companies. A request for another organization's company returns `COMPANY_NOT_FOUND`, and its records, runs and files are not returned.
 
 ### Employees and investors
 
-A holder can see their own equity without a role in the company's organization. An owner or admin links the holder to an email address. The holder then signs in to Ultrametric with that verified email and asks their agent to list their equity, or runs `ultrametric equity list`. The first account to use the link claims it, and the company can revoke it.
+A holder can see their own equity whether or not they belong to the company's organization: employees who are Members or Viewers use the same link as outside investors. An owner or admin links the holder to an email address. No email is sent. The holder then signs in to Ultrametric with that verified email and asks their agent to list their equity, or runs `ultrametric equity list`. The first account to use the link claims it, and the company can revoke it.
 
-Holders see only their own securities. They can accept grants, request exercises and read documents linked to their securities. Other holders, company totals and ownership percentages are not shown.
+Holders see only their own securities, with vesting, exercise prices and dates, and the documents linked to them. Other holders, company totals and ownership percentages are not shown. For a Member or Viewer, `ultrametric cap-table show` shows this view instead of the full cap table.
+
+For now the holder view is read-only: accepting grants and requesting exercises return `STAKEHOLDER_READ_ONLY`. Ask an owner or admin to record the change.
 
 ## What you can do
 

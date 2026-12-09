@@ -20,7 +20,7 @@ These tools are added to the [general MCP tools](/mcp/tools) in every organizati
 | `model_409a_prototype` | Prototype 409A-style allocation with OPM, PWERM or hybrid and a marketability discount. Not a valuation or strike price. | No | "Estimate common stock value with an OPM backsolve." |
 | `get_cap_table_audit` | List who changed equity and holder records and when, with before and after values and the net change between two times. | No | "Who changed Bo Chen's grant last week?" |
 | `create_equity_document` | Fill an open template from ledger events and save a protected draft PDF. | Yes, a draft document | "Draft the board consent for this month's grants." |
-| `stakeholder_equity` | For holders: list their own securities, accept grants, request exercises and read linked documents. For owners and admins: link a holder to an email, list invitations, approve or reject exercise requests, revoke access. | Yes, for actions | "Link Bo Chen to bo@example.com so Bo can see the grant." |
+| `stakeholder_equity` | For holders, including Members and Viewers: list their own securities and read linked documents (accepting grants and requesting exercises are off for now). For owners and admins: link a holder to an email, list invitations, approve or reject exercise requests, revoke access. | Yes, for actions | "Link Bo Chen to bo@example.com so Bo can see the grant." |
 | `show_context` | With `collection: "cap_table"`, display the cap table view with CSV and Excel export controls. | Export controls save a draft document | "Show the cap table and export it to Excel." |
 | `open_process` | Create a company with `createCompany` and `companyName`, or open a run to get the keys `save_update` needs. | Yes | "Create Example Labs, Inc. in Ultrametric." |
 | `get_context` | Find the company ID and saved documents. | No | "Which companies do I have in Ultrametric?" |
@@ -47,7 +47,7 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 
 Commands that save ask for confirmation. Add `--yes` to skip it; `--json` never prompts, so it requires `--yes`. Before each save, the CLI writes the exact request to a private retry file. After an uncertain result, the error names that file, and `cap-table resume` resends it with the same update key.
 
-The `equity` commands (`list`, `accept`, `request-exercise`, `documents`, `invite`, `status`, `approve`, `reject`, `revoke`, `resume`) call the same operation as `stakeholder_equity`. Holders run `list`, `accept`, `request-exercise` and `documents` with their own verified sign-in. `invite`, `status`, `approve`, `reject` and `revoke` need the Owner or Admin role.
+The `equity` commands (`list`, `accept`, `request-exercise`, `documents`, `invite`, `status`, `approve`, `reject`, `revoke`, `resume`) call the same operation as `stakeholder_equity`. Holders run `list` and `documents` with their own verified sign-in; `accept` and `request-exercise` return `STAKEHOLDER_READ_ONLY` for now. `invite`, `status`, `approve`, `reject` and `revoke` need the Owner or Admin role.
 
 ## Retries and conflicts
 
