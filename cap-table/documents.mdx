@@ -6,7 +6,7 @@ description: "Generate equity documents from ledger records, then download them 
 Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is not available.
 
 ```text
-Draft the stock option grant notice for Bo Chen's grant from yesterday.
+Draft the RSU award notice for Bo Chen's grant from yesterday.
 ```
 
 The agent calls `create_equity_document` with the template, the saved ledger events or up to ten unsaved records, and any values the ledger does not hold, such as signatory names. Fields that come from the ledger cannot be overridden: a different value returns `LEDGER_VALUE_CONFLICT`. Missing fields return `DOCUMENT_FIELDS_INVALID` with their names, and the agent asks you for them.
@@ -19,19 +19,35 @@ The templates are in the public [`open-documents/templates`](https://github.com/
 
 | Template ID | Document |
 | --- | --- |
-| `us-de-stock-option-grant` | Stock option grant notice and option agreement (ISO or NSO) |
 | `us-de-rsu-award` | Restricted stock unit award notice and agreement |
-| `us-de-restricted-stock-purchase` | Restricted stock purchase agreement with Section 83(b) election |
-| `us-fed-83b-election` | Section 83(b) election |
 | `us-de-board-consent` | Board consent for equity grants, issuances, SAFE financing, plan and 409A value |
 | `us-de-stockholder-consent` | Stockholder consent for plan approval and reserve increase |
 | `us-de-stock-certificate` | Stock certificate |
 | `us-de-uncertificated-share-notice` | Notice of issuance of uncertificated shares |
-| `us-de-safe` | SAFE (post-money or pre-money; cap, discount, cap and discount, or MFN) |
-| `us-de-equity-incentive-plan` | Equity incentive plan |
+
+The RSU award and the consents name your company's plan and work with any publisher's plan. Confirm that the plan permits RSUs before you use the RSU award.
+
+## Standard forms
+
+Ultrametric has no template where a standard form is already in use. Use these instead:
+
+| Document | Form to use |
+| --- | --- |
+| SAFE | [Y Combinator's SAFE](https://www.ycombinator.com/documents), unmodified except for the blanks and brackets |
+| Section 83(b) election | [IRS Form 15620](https://www.irs.gov/pub/irs-pdf/f15620.pdf) |
+| Equity incentive plan and option grant | [Orrick Stock Plan Toolkit](https://www.orrick.com/en/tech-studio/forms/Stock-Plan-Toolkit) or [Crowell & Moring GrowthStudio forms](https://www.crowell.com/en/growthstudio-resources) |
+| Restricted stock purchase agreement | [Cooley GO incorporation package](https://www.cooleygo.com/documents/incorporation-package-delaware/), [Orrick Incorporation Toolkit](https://www.orrick.com/en/tech-studio/forms/Incorporation-Toolkit) or [Crowell & Moring GrowthStudio forms](https://www.crowell.com/en/growthstudio-resources) |
+
+Each publisher's own terms apply. You still record these instruments in the [cap table](/cap-table/get-started).
 
 ## Download and sign
 
 The generated PDF is a draft. Read the saved document with `get_context` and its record ID; the file details include a download link that requires your Ultrametric sign-in. Have counsel review the draft, then sign it with your usual signing process.
 
 After signing, ask the agent to record the approval on the ledger event: its kind, such as board consent, its date, and a saved company document when you have one. See [approvals](/cap-table/history#approvals).
+
+## License and disclaimer
+
+The templates are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copies filled in, negotiated or signed for a transaction need no credit; credit applies when you publish a template or an adaptation. See the [license](https://github.com/ultrametricai/ultrametric/blob/main/open-documents/templates/LICENSE).
+
+Templates and generated documents are provided as is, without warranty. They are not legal, tax or accounting advice. Ultrametric is not a law firm, using a template creates no attorney-client relationship, and Ultrametric is not a party to any resulting agreement. You use them at your own risk: have qualified counsel review a document before anyone signs it. To the fullest extent the law allows, Ultrametric and its contributors are not liable for loss from using them. Read the [full disclaimer](https://github.com/ultrametricai/ultrametric/blob/main/open-documents/templates/DISCLAIMER.md). The first page of each generated PDF is a notice that is not part of the document.
