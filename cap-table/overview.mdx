@@ -54,7 +54,25 @@ A board written consent without a meeting needs every director to sign. Ultramet
 
 A holder can see their own equity whether or not they belong to the company's organization: employees who are Members or Viewers use the same link as outside investors. An owner or admin links the holder to an email address. No email is sent. The holder then signs in to Ultrametric with that verified email and asks their agent to list their equity, or runs `ultrametric equity list`. The first account to use the link claims it, and the company can revoke it.
 
-Holders see only their own securities, with vesting, exercise prices and dates, and the documents linked to them. Other holders, company totals and ownership percentages are not shown. For a Member or Viewer, `ultrametric cap-table show` shows this view instead of the full cap table.
+Holders see their own securities, with vesting, exercise prices and dates, SAFE and note terms, preferred class terms, and the documents linked to them. Other holders, company totals and ownership percentages are not shown. For a Member or Viewer, `ultrametric cap-table show` shows this view instead of the full cap table.
+
+### Investor information rights
+
+An investor's agreement can grant more information. An owner or admin records the level from that agreement, with the agreement reference as the source and optional start and end dates. Ultrametric does not read rights from documents.
+
+| Level | The investor can read |
+| --- | --- |
+| `own` (default) | Their own securities and terms, and their own proceeds in an exit at a value they choose |
+| `summary` | Also: fully diluted and issued shares in total and by class, their basic and fully diluted ownership, the option pool, priced rounds with the latest price and post-money, as-converted estimates for their SAFEs and notes, their pro rata allocation in a modelled round when a pro rata right is recorded, and exit proceeds by class. Not other holders' names, holdings or counts. |
+| `full` | Also: the full cap table with all holders at any date, ledger history, and CSV or Excel export. Read-only. |
+
+```bash
+ultrametric investor rights set --company COMPANY_ID --holder HOLDER_ID --level summary --source "Investors' Rights Agreement §3.1" --pro-rata
+ultrametric equity summary --company COMPANY_ID --round-amount 5000000
+ultrametric equity exit --company COMPANY_ID --value 200000000
+```
+
+Every investor result states the level, its source and its dates, so an agent knows what it may show. Rights changes are kept as dated history. A read at an earlier date uses the lower of the level on that date and today, so expired or removed rights end access. A request above the investor's level returns `INFORMATION_RIGHTS_REQUIRED`. `ultrametric investor rights remove` returns the investor to `own`.
 
 For now the holder view is read-only: accepting grants and requesting exercises return `STAKEHOLDER_READ_ONLY`. Ask an owner or admin to record the change.
 
