@@ -699,14 +699,173 @@
             "commands": []
           },
           {
+            "name": "example",
+            "description": "Print a fictional record to edit and save with apply, for example founder-stock or option-grant.",
+            "usage": "[options] [name]",
+            "options": [],
+            "commands": []
+          },
+          {
+            "name": "create",
+            "description": "Create a company for a new cap table and print its company ID.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--name <legal name>",
+                "description": "Legal name of the company, for example \"Example Robotics, Inc.\".",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--jurisdiction <code>",
+                "description": "Where it is incorporated, as a country or country-region code such as US-DE or GB.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--entity-type <type>",
+                "description": "Legal form of the company.",
+                "required": false,
+                "choices": [
+                  "corporation",
+                  "llc",
+                  "lp",
+                  "llp",
+                  "other"
+                ]
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "holders",
+            "description": "Add and list the people and entities that hold equity.",
+            "usage": "[options] [command]",
+            "options": [],
+            "commands": [
+              {
+                "name": "add",
+                "description": "Add a person or entity as a holder and print its holder ID.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--name <name>",
+                    "description": "Name to show, for example \"Ada Example\" or \"Example Ventures I, L.P.\".",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--person",
+                    "description": "The holder is a person (the default).",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--entity",
+                    "description": "The holder is a company, fund, trust or other legal entity.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--legal-name <name>",
+                    "description": "Full legal name, when it differs from --name.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--email <email>",
+                    "description": "Link the email the holder signs in with, so they can see their own equity. Sends no email.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--affiliation <role>",
+                    "description": "Relationship to the company; repeat for more than one.",
+                    "required": false,
+                    "choices": [
+                      "founder",
+                      "founder_affiliated",
+                      "director",
+                      "director_affiliated",
+                      "officer",
+                      "employee",
+                      "related_party"
+                    ]
+                  },
+                  {
+                    "flags": "--entity-type <type>",
+                    "description": "With --entity, its legal form.",
+                    "required": false,
+                    "choices": [
+                      "corporation",
+                      "llc",
+                      "lp",
+                      "llp",
+                      "general_partnership",
+                      "trust",
+                      "nonprofit",
+                      "individual_retirement_account",
+                      "other"
+                    ]
+                  },
+                  {
+                    "flags": "--jurisdiction <code>",
+                    "description": "With --entity, where it is organized, such as US-DE.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--allow-duplicate",
+                    "description": "Add the holder even when one with the same name exists.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "-y, --yes",
+                    "description": "Save without the interactive confirmation.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "list",
+                "description": "List holders with their holder IDs.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--query <text>",
+                    "description": "Only holders whose name contains this text.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              }
+            ]
+          },
+          {
             "name": "show",
-            "description": "Show dated ownership: issued, options, fully diluted and percentages.",
+            "description": "Show dated ownership: issued, options, vested, fully diluted, percentages and share valuations.",
             "usage": "[options]",
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
-                "required": true,
+                "description": "Hosted company ID from cap-table create or context get.",
+                "required": false,
                 "choices": null
               },
               {
@@ -797,7 +956,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -829,7 +988,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -873,7 +1032,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -944,7 +1103,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -974,7 +1133,7 @@
               },
               {
                 "flags": "--steps <number>",
-                "description": "Points in the range, from 1 to 100.",
+                "description": "Equal intervals in the range, from 1 to 100. The result has steps + 1 points, both ends included.",
                 "required": false,
                 "choices": null
               },
@@ -989,7 +1148,7 @@
               },
               {
                 "flags": "--unvested <treatment>",
-                "description": "Unvested awards at exit.",
+                "description": "Unvested awards at exit (default accelerate: they vest in full).",
                 "required": false,
                 "choices": [
                   "accelerate",
@@ -1018,7 +1177,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -1044,13 +1203,85 @@
             "commands": []
           },
           {
+            "name": "expense",
+            "description": "Report ASC 718 stock-based compensation expense from the ledger. Saves nothing.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Hosted company ID from cap-table create or context get.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--from <date>",
+                "description": "First day of the expense report, YYYY-MM-DD (API default: the first grant).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--frequency <period>",
+                "description": "Expense periods (API default quarter).",
+                "required": false,
+                "choices": [
+                  "month",
+                  "quarter",
+                  "year"
+                ]
+              },
+              {
+                "flags": "--attribution <method>",
+                "description": "Expense attribution (API default straight-line).",
+                "required": false,
+                "choices": [
+                  "straight-line",
+                  "graded"
+                ]
+              },
+              {
+                "flags": "--forfeitures <policy>",
+                "description": "Forfeiture policy (API default as-occur).",
+                "required": false,
+                "choices": [
+                  "as-occur",
+                  "estimate"
+                ]
+              },
+              {
+                "flags": "--file <path>",
+                "description": "Assumptions as JSON: volatility, riskFreeRate, expectedTerm, fmv, fairValues and others; use - for stdin.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--limit <number>",
+                "description": "Grant valuations per page, from 1 to 100.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Cursor from the previous page.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
             "name": "import",
             "description": "Propose ledger records from a CSV or XLSX cap table. Saves only with --save.",
             "usage": "[options] <file>",
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -1083,13 +1314,25 @@
               },
               {
                 "flags": "--save",
-                "description": "Save the ready holders and securities after confirmation.",
+                "description": "After confirmation, save holders, or save all securities once everything is mapped.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--accept-findings",
+                "description": "With --save, save securities after reviewing unresolved rows, pending rows, issues and unmapped columns.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "-y, --yes",
                 "description": "Save without the interactive confirmation.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--write-maps <file>",
+                "description": "Write holderMap, classMap and poolMap (the --maps file, maps the API returns and holders saved now) to this file.",
                 "required": false,
                 "choices": null
               }
@@ -1103,7 +1346,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -1138,7 +1381,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -1195,7 +1438,7 @@
             "options": [
               {
                 "flags": "--company <uuid>",
-                "description": "Hosted company ID from context get.",
+                "description": "Hosted company ID from cap-table create or context get.",
                 "required": true,
                 "choices": null
               },
@@ -1237,9 +1480,335 @@
                 "description": "Save without the interactive confirmation.",
                 "required": false,
                 "choices": null
+              },
+              {
+                "flags": "--download-only",
+                "description": "Write the file without saving a document. Works with read-only access (advisers and directors).",
+                "required": false,
+                "choices": null
               }
             ],
             "commands": []
+          },
+          {
+            "name": "directors",
+            "description": "Record the board of directors and see who approved a ledger event.",
+            "usage": "[options] [command]",
+            "options": [],
+            "commands": [
+              {
+                "name": "list",
+                "description": "Show the board on a date and every director record.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--as-of <date>",
+                    "description": "Board on this date as YYYY-MM-DD (defaults to today).",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--known-at <timestamp>",
+                    "description": "Records as recorded at this ISO time.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "add",
+                "description": "Record a director and the date they joined the board.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--seat <seat>",
+                    "description": "Who elects the seat.",
+                    "required": false,
+                    "choices": [
+                      "common",
+                      "preferred",
+                      "series",
+                      "independent",
+                      "other"
+                    ]
+                  },
+                  {
+                    "flags": "--seat-series <name>",
+                    "description": "With --seat series, the series, for example \"Series A\".",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--source-document <uuid>",
+                    "description": "Consent, minutes or charter that records the appointment.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--source-revision <number>",
+                    "description": "Revision of the source document.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--name <name>",
+                    "description": "Director name.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--appointed <date>",
+                    "description": "Date appointed, YYYY-MM-DD.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--email <email>",
+                    "description": "Their sign-in email; gives them read-only cap table access while in office.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--holder <uuid>",
+                    "description": "Their holder ID, if they hold equity.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--director-id <uuid>",
+                    "description": "Your own UUID for safe retries.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "update",
+                "description": "Add an email, holder, seat or source document to a director.",
+                "usage": "[options] <directorId>",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--seat <seat>",
+                    "description": "Who elects the seat.",
+                    "required": false,
+                    "choices": [
+                      "common",
+                      "preferred",
+                      "series",
+                      "independent",
+                      "other"
+                    ]
+                  },
+                  {
+                    "flags": "--seat-series <name>",
+                    "description": "With --seat series, the series, for example \"Series A\".",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--source-document <uuid>",
+                    "description": "Consent, minutes or charter that records the appointment.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--source-revision <number>",
+                    "description": "Revision of the source document.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--revision <number>",
+                    "description": "Current revision from directors list.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--email <email>",
+                    "description": "Only when no email is recorded yet.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--holder <uuid>",
+                    "description": "Their holder ID.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "remove",
+                "description": "Record the first day a director is no longer on the board.",
+                "usage": "[options] <directorId>",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--removed <date>",
+                    "description": "First day off the board, YYYY-MM-DD.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--revision <number>",
+                    "description": "Current revision from directors list.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "approval",
+                "description": "Show who approved a ledger event, with director signatures.",
+                "usage": "[options] <eventId>",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--known-at <timestamp>",
+                    "description": "As recorded at this ISO time.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "access",
+        "description": "Manage read-only access for advisers such as accountants, lawyers and auditors.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "adviser",
+            "description": "Set or end an adviser's read-only access. Needs an Owner or Admin role.",
+            "usage": "[options] [command]",
+            "options": [],
+            "commands": [
+              {
+                "name": "list",
+                "description": "List advisers, their labels and last days of access.",
+                "usage": "[options]",
+                "options": [],
+                "commands": []
+              },
+              {
+                "name": "set",
+                "description": "Set the last day of an adviser's access, or remove the end date.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--user <email|id>",
+                    "description": "Adviser email or WorkOS user ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--until <date>",
+                    "description": "Last day of access, YYYY-MM-DD.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--no-end",
+                    "description": "Remove the end date.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--label <label>",
+                    "description": "Display label.",
+                    "required": false,
+                    "choices": [
+                      "accountant",
+                      "lawyer",
+                      "auditor",
+                      "other"
+                    ]
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "remove",
+                "description": "End an adviser's access today.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--user <email|id>",
+                    "description": "Adviser email or WorkOS user ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              }
+            ]
           }
         ]
       },
@@ -1375,6 +1944,155 @@
               {
                 "flags": "--out <file>",
                 "description": "New file path (defaults to the document name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "summary",
+            "description": "Read company totals, your ownership, the option pool and priced rounds. Needs summary or full information rights.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--round-amount <amount>",
+                "description": "Model your pro rata allocation in a new round of this size.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "exit",
+            "description": "Model your proceeds in an exit at one equity value. Needs summary rights, which add proceeds by class; full rights add all holders.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--value <amount>",
+                "description": "Exit equity value in the company currency.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "cap-table",
+            "description": "Read the full cap table, read-only. Needs full information rights.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--collection <name>",
+                "description": "Page one collection.",
+                "required": false,
+                "choices": [
+                  "rows",
+                  "securities",
+                  "events",
+                  "holders",
+                  "rounds"
+                ]
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Next page cursor for --collection.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "export",
+            "description": "Write the full cap table to a new CSV or XLSX file. Needs full information rights.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Your holder ID, when you hold through more than one holder in the company.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Effective date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--format <format>",
+                "description": "File format.",
+                "required": false,
+                "choices": [
+                  "csv",
+                  "xlsx"
+                ]
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file path (defaults to cap-table-<date>.<format>). Existing files are not replaced.",
                 "required": false,
                 "choices": null
               }
@@ -1535,6 +2253,139 @@
               }
             ],
             "commands": []
+          }
+        ]
+      },
+      {
+        "name": "investor",
+        "description": "Manage investor information rights for a company.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "rights",
+            "description": "Set, list and remove investor information rights.",
+            "usage": "[options] [command]",
+            "options": [],
+            "commands": [
+              {
+                "name": "set",
+                "description": "Record an information-rights level for a holder.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Company ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--holder <uuid>",
+                    "description": "Holder ID (person or legal entity).",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--level <level>",
+                    "description": "Information-rights level.",
+                    "required": true,
+                    "choices": [
+                      "summary",
+                      "full"
+                    ]
+                  },
+                  {
+                    "flags": "--source <text>",
+                    "description": "Agreement reference, for example \"Investors' Rights Agreement §3.1\".",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--from <date>",
+                    "description": "First day the rights apply (defaults to today).",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--until <date>",
+                    "description": "Last day the rights apply.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--pro-rata",
+                    "description": "The agreement grants a pro rata right.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "list",
+                "description": "List recorded information rights as dated history.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Company ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--holder <uuid>",
+                    "description": "Only this holder.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--after <cursor>",
+                    "description": "Next page cursor from a previous result.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "remove",
+                "description": "Return a holder to own-equity access from a date.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Company ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--holder <uuid>",
+                    "description": "Holder ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--from <date>",
+                    "description": "First day without rights (defaults to today).",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              }
+            ]
           }
         ]
       },

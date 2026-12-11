@@ -28,7 +28,7 @@ Each organization sees only its own companies. A request for another organizatio
 
 ### Advisers
 
-Give accountants, lawyers and auditors the Adviser role in your organization. An adviser reads everything an owner or admin reads: the cap table on any date, its change history, valuations and 409A checks, ASC 718 expense, models, reconciliations, approvals, the board and documents. An adviser cannot change anything. Saves, equity documents, holder links, board changes and signing administration return `FORBIDDEN` with a message that advisers have read-only access, and an adviser's agent is not offered the tools that change records. To export, an adviser runs `ultrametric cap-table export --download-only`, which writes the file without saving a document.
+Give accountants, lawyers and auditors the Adviser role in your organization. An adviser reads everything an owner or admin reads: the cap table on any date, its change history, valuations and 409A checks, ASC 718 expense (`ultrametric cap-table expense`), models, reconciliations, approvals, the board and documents. An adviser cannot change anything. Saves, equity documents, holder links, board changes and signing administration return `FORBIDDEN` with a message that advisers have read-only access, and an adviser's agent is not offered the tools that change records. To export, an adviser runs `ultrametric cap-table export --download-only`, which writes the file without saving a document.
 
 An owner or admin can set an adviser's last day of access, for example the end of an audit:
 
