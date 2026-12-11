@@ -33,10 +33,10 @@ The agent calls `get_context` to list your companies. If the company is missing,
 With the CLI:
 
 ```sh
-ultrametric process open set-up-cap-table --create-company --company-name "Example Labs, Inc." --json
+ultrametric cap-table create --name "Example Labs, Inc." --jurisdiction US-DE --entity-type corporation
 ```
 
-`set-up-cap-table` is the cap table setup process. Copy the company ID from `data.run.companyId`; every `cap-table` command takes it as `--company`.
+The command prints the company ID and the next steps. Every `cap-table` command takes the ID as `--company`. Running it again with the same name returns the same company. It is the same as `ultrametric process open set-up-cap-table --create-company --company-name "Example Labs, Inc."`, which returns the ID in `data.run.companyId`.
 
 ## 3. Record holders and equity
 
@@ -57,6 +57,19 @@ The ledger needs records in dependency order:
 4. Securities: stock, option grants, RSUs, warrants, SAFEs and notes, each with an effective date and source.
 
 The agent previews each batch with `preview_cap_table_update`, shows you the resulting ownership and any integrity findings, and saves with `save_update` after you confirm. Each save holds up to ten records and uses the ledger revision returned by the preview.
+
+With the CLI, add holders by name and record equity from an example file:
+
+```sh
+ultrametric cap-table holders add --company COMPANY_ID --name "Ada Park" --affiliation founder --email ada@example.com
+ultrametric cap-table holders add --company COMPANY_ID --name "Example Ventures I, L.P." --entity --entity-type lp
+ultrametric cap-table holders list --company COMPANY_ID
+ultrametric cap-table example founder-stock > founder-stock.json
+ultrametric cap-table preview --company COMPANY_ID --file founder-stock.json
+ultrametric cap-table apply --company COMPANY_ID --file founder-stock.json
+```
+
+`holders add` prints the new holder ID and stops with `HOLDER_EXISTS` when a holder with that name is already recorded. `--email` links the email the holder signs in with so they can see their own equity; no email is sent. `cap-table example` lists fictional records for a class, pool, founder stock with vesting, option grant, exercise, termination, repurchase, transfer, SAFE, note, valuation and the issuer. Replace the placeholder IDs, dates and amounts before you preview and apply the file.
 
 Ask for ISO or NSO grants, vesting with cliffs or custom tranches, acceleration terms, post-money or pre-money SAFEs with caps, discounts or MFN, and notes with interest terms in the same way.
 

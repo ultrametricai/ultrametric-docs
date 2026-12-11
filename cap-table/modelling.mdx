@@ -79,7 +79,7 @@ ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000
 ultrametric cap-table waterfall --company COMPANY_ID --from 10000000 --to 100000000 --steps 10
 ```
 
-Options with unvested shares need a treatment at exit (accelerate or cancel). SAFEs need a post-money cap and a resolved MFN election. Notes repay principal plus simple interest unless you give their conversion shares. A term you pass that differs from a recorded class term returns `CAP_TABLE_TERMS_CONFLICT`.
+Options with unvested shares need a treatment at exit (accelerate or cancel). The CLI sends `accelerate` when you omit `--unvested` and says so in the output. `--steps 10` splits the range into 10 equal intervals, so the result has 11 points. When class terms are incomplete, the result has `status: needs_review` with no proceeds; the CLI prints each item to record and the next step, and exits 3. SAFEs need a post-money cap and a resolved MFN election. Notes repay principal plus simple interest unless you give their conversion shares. A term you pass that differs from a recorded class term returns `CAP_TABLE_TERMS_CONFLICT`.
 
 ## 409A-style allocation
 
