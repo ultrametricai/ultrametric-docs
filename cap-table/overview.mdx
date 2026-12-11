@@ -19,12 +19,36 @@ The cap table feature is on for every Ultrametric organization. Your role in the
 
 | Action | Permissions | Roles that have them |
 | --- | --- | --- |
-| Read, preview, model, compare an export's stock or view change history | `context:read` and `context:protected:read` | Owner and Admin |
+| Read, preview, model, compare an export's stock or view change history | `context:read` and `context:protected:read` | Owner, Admin and Adviser |
 | Save ledger records, export, or generate equity documents | The read permissions, plus `context:write` and `context:protected:write` | Owner and Admin |
 
 Members and Viewers do not have the protected permissions, so these requests return `FORBIDDEN` with a message that an Owner or Admin role is needed. They can still see their own equity, as described below. See [cap table access is denied](/troubleshooting#cap-table-access-is-denied).
 
 Each organization sees only its own companies. A request for another organization's company returns `COMPANY_NOT_FOUND`, and its records, runs and files are not returned.
+
+### Advisers
+
+Give accountants, lawyers and auditors the Adviser role in your organization. An adviser reads everything an owner or admin reads: the cap table on any date, its change history, valuations and 409A checks, ASC 718 expense, models, reconciliations, approvals, the board and documents. An adviser cannot change anything. Saves, equity documents, holder links, board changes and signing administration return `FORBIDDEN` with a message that advisers have read-only access, and an adviser's agent is not offered the tools that change records. To export, an adviser runs `ultrametric cap-table export --download-only`, which writes the file without saving a document.
+
+An owner or admin can set an adviser's last day of access, for example the end of an audit:
+
+```text
+Give our auditor read-only access until 31 March.
+```
+
+or `ultrametric access adviser set --user auditor@example.com --until 2027-03-31 --label auditor`. After that day, the adviser's requests return `FORBIDDEN` with the date access ended. `ultrametric access adviser remove` ends access today, and `access adviser list` shows each adviser and their last day. The label (accountant, lawyer, auditor or other) is for display only.
+
+### Board directors
+
+Record your board of directors with the date each director was appointed and, later, removed, with an optional email, holder, seat (elected by common, preferred or one series, or independent) and the document that appointed them:
+
+```text
+Add Dana Example to the board from 1 January 2024, elected by the Series A holders, email dana@example.com.
+```
+
+The board is part of the ledger history: asking for the cap table on a date lists the directors in office that day. A director is not an organization role. While a director record with their email is current, that person can sign in with that verified email from any organization and read the company's cap table, read-only, like an adviser. Access ends on the day they are removed.
+
+A board written consent without a meeting needs every director to sign. Ultrametric applies this rule for Delaware corporations (8 Del. C. § 141(f)): a board consent sent for signature lists the directors in office on the consent date as its signers, and counts as approved only when every one of them has signed. For a company outside Delaware, or with no recorded jurisdiction, the result is `needs_review` and you choose the signers. Ask "who approved this grant?" to see the approval recorded on a ledger event and which directors signed its consent.
 
 ### Employees and investors
 
