@@ -7,7 +7,7 @@ Your agent reads each tool's exact input schema from the MCP connection. For a C
 
 ## MCP tools
 
-These tools are added to the [general MCP tools](/mcp/tools) in every organization. Except for a holder's own actions in `stakeholder_equity`, cap table work needs the [Owner or Admin role](/cap-table/overview#who-can-use-it).
+These tools are added to the [general MCP tools](/mcp/tools) in every organization. Except for a holder's own actions in `stakeholder_equity`, cap table work needs the [Owner or Admin role](/cap-table/overview#who-can-use-it). [Advisers](/cap-table/overview#advisers) and current [directors](/cap-table/overview#board-directors) use the tools that do not save.
 
 | Tool | Purpose | Saves | Example request |
 | --- | --- | --- | --- |
@@ -21,6 +21,8 @@ These tools are added to the [general MCP tools](/mcp/tools) in every organizati
 | `get_cap_table_audit` | List who changed equity and holder records and when, with before and after values and the net change between two times. | No | "Who changed Bo Chen's grant last week?" |
 | `create_equity_document` | Fill an open template from ledger events and save a protected draft PDF. | Yes, a draft document | "Draft the board consent for this month's grants." |
 | `stakeholder_equity` | For holders, including Members and Viewers: list their own securities and read linked documents (accepting grants and requesting exercises are off for now). For owners and admins: link a holder to an email, list invitations, approve or reject exercise requests, revoke access. | Yes, for actions | "Link Bo Chen to bo@example.com so Bo can see the grant." |
+| `board_directors` | List the board on a date and its history, show who approved a ledger event, and (owners and admins) add, update and remove directors. | Yes, for changes | "Who was on the board on 1 June 2025?" |
+| `adviser_access` | For owners and admins: list advisers and set or end their read-only access. | Yes | "End our auditor's access on 31 March." |
 | `show_context` | With `collection: "cap_table"`, display the cap table view with CSV and Excel export controls. | Export controls save a draft document | "Show the cap table and export it to Excel." |
 | `open_process` | Create a company with `createCompany` and `companyName`, or open a run to get the keys `save_update` needs. | Yes | "Create Example Labs, Inc. in Ultrametric." |
 | `get_context` | Find the company ID and saved documents. | No | "Which companies do I have in Ultrametric?" |
@@ -41,7 +43,9 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 | `cap-table waterfall` | Model exit proceeds at one value or a range. | No | `ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000` |
 | `cap-table 409a` | Prototype 409A-style allocation. Not a valuation or strike price. | No | `ultrametric cap-table 409a --company COMPANY_ID --file method.json` |
 | `cap-table audit` (alias `history`) | Show who changed equity and holder records, and when. | No | `ultrametric cap-table audit --company COMPANY_ID --from 2026-11-01T00:00:00Z` |
-| `cap-table export` | Save a CSV or Excel summary as a protected draft document and download it. | Yes, a draft document | `ultrametric cap-table export --company COMPANY_ID --format xlsx --out cap-table.xlsx` |
+| `cap-table export` | Save a CSV or Excel summary as a protected draft document and download it. `--download-only` writes the file without saving, for advisers and directors. | Yes, a draft document, unless `--download-only` | `ultrametric cap-table export --company COMPANY_ID --format xlsx --out cap-table.xlsx` |
+| `cap-table directors` | `list`, `add`, `update`, `remove` and `approval EVENT_ID` for the board of directors. | `add`, `update`, `remove` | `ultrametric cap-table directors list --company COMPANY_ID --as-of 2025-06-01` |
+| `access adviser` | `list`, `set --user EMAIL --until DATE` and `remove --user EMAIL` for adviser access. Owner or Admin. | `set`, `remove` | `ultrametric access adviser set --user auditor@example.com --until 2027-03-31` |
 | `cap-table resume` | Resend an uncertain save from its retry file and save the remaining batches. | Yes | `ultrametric cap-table resume RETRY_FILE` |
 | `cap-table schema` | Print the input schema for a command's `--file`. | No | `ultrametric cap-table schema round --json` |
 
