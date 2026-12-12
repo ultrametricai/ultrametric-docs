@@ -1115,25 +1115,37 @@
               },
               {
                 "flags": "--exit <amount>",
-                "description": "Exit value in USD.",
+                "description": "One exit value in USD, such as 50000000 or 50M.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--exits <list>",
+                "description": "Up to 20 exit values separated by commas, such as 10M,15M,20M.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "--from <amount>",
-                "description": "Lowest exit value for a range.",
+                "description": "Lowest exit value for a range, such as 10M.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "--to <amount>",
-                "description": "Highest exit value for a range.",
+                "description": "Highest exit value for a range, such as 100M.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "--steps <number>",
-                "description": "Equal intervals in the range, from 1 to 100. The result has steps + 1 points, both ends included.",
+                "description": "Points in the range, from 2 to 101, both ends included. Inner points fall on round amounts.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--holder <name|id>",
+                "description": "Show only holders whose name contains this text, or this holder ID. Text output only; --json returns every holder.",
                 "required": false,
                 "choices": null
               },
@@ -1486,6 +1498,19 @@
                 "description": "Write the file without saving a document. Works with read-only access (advisers and directors).",
                 "required": false,
                 "choices": null
+              },
+              {
+                "flags": "--sheet <name>",
+                "description": "With --download-only and --format csv, write one detail sheet instead of the summary.",
+                "required": false,
+                "choices": [
+                  "securities",
+                  "classes",
+                  "pools",
+                  "convertibles",
+                  "valuations",
+                  "history"
+                ]
               }
             ],
             "commands": []
