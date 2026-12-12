@@ -1050,25 +1050,37 @@
               },
               {
                 "flags": "--class <uuid>",
-                "description": "Preferred class for the round.",
+                "description": "Saved preferred class for the round.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--new-class <name>",
+                "description": "Model an unsaved preferred class with this name instead of --class; needs --new-class-shares.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--new-class-shares <shares>",
+                "description": "Authorized shares of the --new-class class, from the charter.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "--pool <uuid>",
-                "description": "Plan that receives the pool top-up.",
+                "description": "Plan that receives the pool top-up. Without it, the round adds no pool shares.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "--pre-money <amount>",
-                "description": "Pre-money valuation in USD.",
+                "description": "Pre-money valuation in USD, such as 20000000 or 20M.",
                 "required": false,
                 "choices": null
               },
               {
                 "flags": "--pool-target <percent>",
-                "description": "Unallocated pool after the round, from 0 to 50.",
+                "description": "Unallocated pool after the round, from 0 to 50 (default 0 without --pool).",
                 "required": false,
                 "choices": null
               },
@@ -1083,7 +1095,7 @@
               },
               {
                 "flags": "--invest <holder=amount>",
-                "description": "Recorded holder ID and USD amount; repeat for each investor.",
+                "description": "Recorded holder ID and USD amount, such as <id>=500k; repeat for each investor.",
                 "required": false,
                 "choices": null
               },
@@ -1092,6 +1104,23 @@
                 "description": "Hypothetical investor not yet recorded, by name, and USD amount; repeat for each.",
                 "required": false,
                 "choices": null
+              },
+              {
+                "flags": "--pro-rata <holder[=amount]>",
+                "description": "Existing holder that takes up a pro rata right: in full, or a partial USD amount; repeat for each.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--pro-rata-basis <basis>",
+                "description": "Basis for every --pro-rata right (API default fully_diluted).",
+                "required": false,
+                "choices": [
+                  "fully_diluted",
+                  "fully_diluted_with_pool",
+                  "outstanding",
+                  "safe_company_capitalization"
+                ]
               }
             ],
             "commands": []
@@ -1202,8 +1231,29 @@
               {
                 "flags": "--file <path>",
                 "description": "JSON with method and dlom, and optional commonClassId and classTerms; use - for stdin.",
-                "required": true,
+                "required": false,
                 "choices": null
+              },
+              {
+                "flags": "--dlom <fraction>",
+                "description": "Stated discount for lack of marketability, such as 0.25 or 25%. Replaces dlom in --file.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--dlom-source <text>",
+                "description": "Where the --dlom figure comes from, such as a study or an appraiser.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--unvested <treatment>",
+                "description": "Unvested awards at exit (default accelerate: they vest in full).",
+                "required": false,
+                "choices": [
+                  "accelerate",
+                  "cancel"
+                ]
               },
               {
                 "flags": "--ledger-revision <sha>",
@@ -1258,12 +1308,18 @@
               },
               {
                 "flags": "--forfeitures <policy>",
-                "description": "Forfeiture policy (API default as-occur).",
+                "description": "Forfeiture policy (API default as-occur). estimate needs --forfeiture-rate.",
                 "required": false,
                 "choices": [
                   "as-occur",
                   "estimate"
                 ]
+              },
+              {
+                "flags": "--forfeiture-rate <fraction>",
+                "description": "With --forfeitures estimate, the expected annual forfeiture rate, such as 0.1 or 10%.",
+                "required": false,
+                "choices": null
               },
               {
                 "flags": "--file <path>",
@@ -1471,7 +1527,13 @@
               },
               {
                 "flags": "--out <path>",
-                "description": "New local file (defaults to the document name). Existing files are not replaced.",
+                "description": "New local file (defaults to cap-table-<date>.<format>). Existing files are not replaced without --force.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--force",
+                "description": "Replace the --out file if it exists.",
                 "required": false,
                 "choices": null
               },
@@ -2000,7 +2062,7 @@
               },
               {
                 "flags": "--round-amount <amount>",
-                "description": "Model your pro rata allocation in a new round of this size.",
+                "description": "Model your pro rata allocation in a new round of this size, such as 5M.",
                 "required": false,
                 "choices": null
               }
@@ -2032,7 +2094,7 @@
               },
               {
                 "flags": "--value <amount>",
-                "description": "Exit equity value in the company currency.",
+                "description": "Exit equity value in the company currency, such as 50M.",
                 "required": true,
                 "choices": null
               }

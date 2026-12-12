@@ -19,8 +19,10 @@ With the CLI:
 
 ```sh
 ultrametric cap-table round --company COMPANY_ID --class CLASS_ID --pool POOL_ID \
-  --pre-money 20000000 --pool-target 10 --invest-new "Example Ventures=5000000"
+  --pre-money 20M --pool-target 10 --invest-new "Example Ventures=5M"
 ```
+
+Amounts take a k, M or B suffix, such as `250k`, `20M` or `1.5B`. For a preferred class the charter has not created yet, use `--new-class "Series A Preferred" --new-class-shares <authorized shares>` instead of `--class`. Without `--pool`, the round adds no pool shares. `--pro-rata HOLDER_ID` models a full pro rata take-up and `--pro-rata HOLDER_ID=100k` a partial one; `--pro-rata-basis` sets the basis. When the API rejects a value, the error names the flag, such as `--pool-target must be at most 50`.
 
 The pool target can be measured against all option plans (`all_plans`, the default) or the named plan alone (`selected_plan`).
 
@@ -93,7 +95,8 @@ The agent calls `model_409a_prototype`. It allocates equity value across classes
 This is a prototype allocation. It is not a 409A valuation and not a strike price. Every result carries `prototype`, `notAValuation`, `notAStrikePrice` and `needsReview`. Use a qualified independent appraiser for a 409A valuation.
 
 ```sh
-ultrametric cap-table 409a --company COMPANY_ID --file method.json
+ultrametric cap-table example 409a > method.json
+ultrametric cap-table 409a --company COMPANY_ID --file method.json --dlom 0.25 --dlom-source "Restricted stock study"
 ```
 
-Run `ultrametric cap-table schema 409a --json` for the input format of `method.json`.
+`cap-table example 409a` prints an OPM backsolve input to edit. Run `ultrametric cap-table schema 409a --json` for the full input format. `dlom` in the file can be a number, a stated discount, and `--dlom` replaces it. Without `--unvested`, unvested awards vest in full at exit (`accelerate`), as in the waterfall; `--unvested cancel` drops them. A PWERM IPO scenario works only when no preferred stock, SAFEs or notes remain to convert; otherwise model that scenario as `m&a` at the same exit value.

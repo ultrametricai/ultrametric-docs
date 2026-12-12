@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "cliVersion": "0.5.14",
+  "cliVersion": "0.5.15",
   "files": {
-    "contracts/cli-commands.json": "2c6b8a29896fbc8a980f5b979c3e7c90fe07acade49cd278491ace72d1bac36f",
+    "contracts/cli-commands.json": "90dcabfcef28673d96bfd751bebf484f7c840d982e644b743c978f9a4dea21c4",
     "contracts/mcp-tools.json": "ac4c0ed6a0d00807447cb0ef772d3ec7d88a87c0d22eb09171fe230c1170a6ee",
-    "cli/commands.mdx": "5d9d8b73f1d2275bad8573f4b8714b378f45b6ab25dde3f240b7432856aca6e1",
+    "cli/commands.mdx": "3399e117ca23c548ddd28974b6ed8e9765ca2d4ebd8ae277aa54707eb1ff7976",
     "mcp/tools.mdx": "6d4b6f07b8eb7617260eeabb4493a459ec9f3df3e42c4d50d07f47a2e13f4760"
   }
 }

@@ -1,6 +1,6 @@
 ---
 title: "CLI commands"
-description: "Commands, arguments, and options for Ultrametric 0.5.14."
+description: "Commands, arguments, and options for Ultrametric 0.5.15."
 ---
 
 Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).
@@ -538,13 +538,17 @@ ultrametric cap-table round [options]
 | `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
 | `--file <path>` | Round terms, or the full model input with round, antiDilution or liquidity, as JSON; use - for stdin. Cannot be combined with term options. |  | No |
-| `--class <uuid>` | Preferred class for the round. |  | No |
-| `--pool <uuid>` | Plan that receives the pool top-up. |  | No |
-| `--pre-money <amount>` | Pre-money valuation in USD. |  | No |
-| `--pool-target <percent>` | Unallocated pool after the round, from 0 to 50. |  | No |
+| `--class <uuid>` | Saved preferred class for the round. |  | No |
+| `--new-class <name>` | Model an unsaved preferred class with this name instead of --class; needs --new-class-shares. |  | No |
+| `--new-class-shares <shares>` | Authorized shares of the --new-class class, from the charter. |  | No |
+| `--pool <uuid>` | Plan that receives the pool top-up. Without it, the round adds no pool shares. |  | No |
+| `--pre-money <amount>` | Pre-money valuation in USD, such as 20000000 or 20M. |  | No |
+| `--pool-target <percent>` | Unallocated pool after the round, from 0 to 50 (default 0 without --pool). |  | No |
 | `--pool-basis <basis>` | Pool target basis. | all_plans, selected_plan | No |
-| `--invest <holder=amount>` | Recorded holder ID and USD amount; repeat for each investor. |  | No |
+| `--invest <holder=amount>` | Recorded holder ID and USD amount, such as \<id\>=500k; repeat for each investor. |  | No |
 | `--invest-new <name=amount>` | Hypothetical investor not yet recorded, by name, and USD amount; repeat for each. |  | No |
+| `--pro-rata <holder[=amount]>` | Existing holder that takes up a pro rata right: in full, or a partial USD amount; repeat for each. |  | No |
+| `--pro-rata-basis <basis>` | Basis for every --pro-rata right (API default fully_diluted). | fully_diluted, fully_diluted_with_pool, outstanding, safe_company_capitalization | No |
 
 ## ultrametric cap-table waterfall
 
@@ -581,7 +585,10 @@ ultrametric cap-table 409a [options]
 | --- | --- | --- | --- |
 | `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
-| `--file <path>` | JSON with method and dlom, and optional commonClassId and classTerms; use - for stdin. |  | Yes |
+| `--file <path>` | JSON with method and dlom, and optional commonClassId and classTerms; use - for stdin. |  | No |
+| `--dlom <fraction>` | Stated discount for lack of marketability, such as 0.25 or 25%. Replaces dlom in --file. |  | No |
+| `--dlom-source <text>` | Where the --dlom figure comes from, such as a study or an appraiser. |  | No |
+| `--unvested <treatment>` | Unvested awards at exit (default accelerate: they vest in full). | accelerate, cancel | No |
 | `--ledger-revision <sha>` | Require this ledger revision. |  | No |
 
 ## ultrametric cap-table expense
@@ -599,7 +606,8 @@ ultrametric cap-table expense [options]
 | `--from <date>` | First day of the expense report, YYYY-MM-DD (API default: the first grant). |  | No |
 | `--frequency <period>` | Expense periods (API default quarter). | month, quarter, year | No |
 | `--attribution <method>` | Expense attribution (API default straight-line). | straight-line, graded | No |
-| `--forfeitures <policy>` | Forfeiture policy (API default as-occur). | as-occur, estimate | No |
+| `--forfeitures <policy>` | Forfeiture policy (API default as-occur). estimate needs --forfeiture-rate. | as-occur, estimate | No |
+| `--forfeiture-rate <fraction>` | With --forfeitures estimate, the expected annual forfeiture rate, such as 0.1 or 10%. |  | No |
 | `--file <path>` | Assumptions as JSON: volatility, riskFreeRate, expectedTerm, fmv, fairValues and others; use - for stdin. |  | No |
 | `--limit <number>` | Grant valuations per page, from 1 to 100. |  | No |
 | `--after <cursor>` | Cursor from the previous page. |  | No |
@@ -678,7 +686,8 @@ ultrametric cap-table export [options]
 | `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
 | `--format <format>` | File format. | csv, xlsx | Yes |
-| `--out <path>` | New local file (defaults to the document name). Existing files are not replaced. |  | No |
+| `--out <path>` | New local file (defaults to cap-table-\<date\>.\<format\>). Existing files are not replaced without --force. |  | No |
+| `--force` | Replace the --out file if it exists. |  | No |
 | `--ledger-revision <sha>` | Export this ledger revision; use it with --update-key to retry. |  | No |
 | `--update-key <uuid>` | Retry an uncertain export with its update key. |  | No |
 | `-y, --yes` | Save without the interactive confirmation. |  | No |
@@ -911,7 +920,7 @@ ultrametric equity summary [options]
 | `--company <uuid>` | Company ID. |  | Yes |
 | `--holder <uuid>` | Your holder ID, when you hold through more than one holder in the company. |  | No |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
-| `--round-amount <amount>` | Model your pro rata allocation in a new round of this size. |  | No |
+| `--round-amount <amount>` | Model your pro rata allocation in a new round of this size, such as 5M. |  | No |
 
 ## ultrametric equity exit
 
@@ -926,7 +935,7 @@ ultrametric equity exit [options]
 | `--company <uuid>` | Company ID. |  | Yes |
 | `--holder <uuid>` | Your holder ID, when you hold through more than one holder in the company. |  | No |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
-| `--value <amount>` | Exit equity value in the company currency. |  | Yes |
+| `--value <amount>` | Exit equity value in the company currency, such as 50M. |  | Yes |
 
 ## ultrametric equity cap-table
 
