@@ -97,6 +97,15 @@ if (!cliOnly) {
   let tools = frontmatter('MCP tools', 'Find processes, read instructions, and keep progress through your agent.');
   tools += 'After [connecting your agent](/mcp/connect), use `status` to check the account and `list_processes` to find work. Use `get_process` to read instructions, or `open_process` to start a run that can keep progress.\n\n';
   tools += 'The [complete MCP schemas](/contracts/mcp-tools.json) include exact input constraints and output formats. For saving and resuming, follow [save progress](/guides/save-progress) and [resume work](/guides/resume-work).\n\n';
+  tools += 'The reference below covers the process and context tools. A connection also offers these tools, and your agent reads their exact inputs from the connection:\n\n';
+  tools += '| Tool | Purpose | Effect |\n| --- | --- | --- |\n';
+  tools += '| `show_processes` | Display one process guide as a step map, or the process catalog. | Read only |\n';
+  tools += '| `show_context` | Display saved company records, one company profile, or the cap table view with export controls. | Read only |\n';
+  tools += '| `list_knowledge` | Search published vendor profiles, arena rankings and startup research. | Read only |\n';
+  tools += '| `get_knowledge` | Read one published research item, such as a vendor profile or arena rankings. | Read only |\n';
+  tools += '| `show_knowledge` | Display an arena\'s rankings, or one ranked product, as a card. | Read only |\n';
+  tools += '| `export_cap_table` | Save a cap table summary as a protected draft document. Called by the export controls in the cap table view. | Writes saved context |\n\n';
+  tools += 'The cap table tools, including signing, are listed in [cap table tools and commands](/cap-table/tools).\n\n';
   tools += '| Tool | Effect |\n| --- | --- |\n';
   for (const tool of mcp.tools) tools += `| ${code(tool.name)} | ${tool.annotations?.readOnlyHint ? 'Read only' : 'Writes saved context'} |\n`;
   tools += '\n';
