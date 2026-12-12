@@ -1382,7 +1382,7 @@
               },
               {
                 "flags": "--save",
-                "description": "After confirmation, save holders, or save all securities once everything is mapped.",
+                "description": "After confirmation, save holders, then all securities once everything is mapped.",
                 "required": false,
                 "choices": null
               },

@@ -1,6 +1,6 @@
 ---
 title: "CLI commands"
-description: "Commands, arguments, and options for Ultrametric 0.5.15."
+description: "Commands, arguments, and options for Ultrametric 0.5.16."
 ---
 
 Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).
@@ -627,7 +627,7 @@ ultrametric cap-table import [options] <file>
 | `--layout <layout>` | Sheet layout (detected by default). | securities, by_class | No |
 | `--maps <path>` | JSON with holderMap, classMap and other maps from names to saved IDs. |  | No |
 | `--row-offset <number>` | Rows before this part of a split CSV, so row numbers match the source. |  | No |
-| `--save` | After confirmation, save holders, or save all securities once everything is mapped. |  | No |
+| `--save` | After confirmation, save holders, then all securities once everything is mapped. |  | No |
 | `--accept-findings` | With --save, save securities after reviewing unresolved rows, pending rows, issues and unmapped columns. |  | No |
 | `-y, --yes` | Save without the interactive confirmation. |  | No |
 | `--write-maps <file>` | Write holderMap, classMap and poolMap (the --maps file, maps the API returns and holders saved now) to this file. |  | No |
