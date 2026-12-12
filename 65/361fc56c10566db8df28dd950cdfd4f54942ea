@@ -1,0 +1,19 @@
+cap-table/import.mdx
+  s_ebad0db058dc86::t_bd25890f85558f 76-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "65361fc56c10566db8df28dd950cdfd4f54942ea",
+  "prompts": {},
+  "sessions": {
+    "s_ebad0db058dc86": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "267244c5-c0c0-47e8-987d-f68871eef4fd",
+        "model": "unknown"
+      },
+      "human_author": "Jude Gomila <jude.gomila@gmail.com>"
+    }
+  }
+}
