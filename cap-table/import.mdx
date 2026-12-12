@@ -71,7 +71,7 @@ ultrametric cap-table import cap-table.xlsx --company COMPANY_ID --maps maps.jso
 ultrametric cap-table import cap-table.xlsx --company COMPANY_ID --maps maps.json --save
 ```
 
-`maps.json` holds `holderMap`, `classMap` and `poolMap` objects from names in the file to saved IDs. `--save` saves the holders and securities that have no missing values or unmapped names, after confirmation.
+`maps.json` holds `holderMap`, `classMap` and `poolMap` objects from names in the file to saved IDs. `--write-maps maps.json` writes it for you: after `--save`, the CLI reads the file again, saving nothing, and writes the maps the import returns for what is now saved. Rows of a workbook are labelled by sheet, such as `Securities row 4`, and holders of unresolved rows are listed with any matching saved holder. `--save` saves the holders and securities that have no missing values or unmapped names, after confirmation.
 
 ## Large files
 
@@ -87,6 +87,6 @@ After the ledger has holdings, use reconcile mode to compare the stock in a new 
 Check the stock in our latest Carta export against the cap table in Ultrametric.
 ```
 
-The agent calls `reconcile_cap_table` with `mode: "reconcile"` and maps built from the saved holder and class IDs. With the CLI, run `ultrametric cap-table reconcile cap-table.xlsx --company COMPANY_ID --maps maps.json`.
+The agent calls `reconcile_cap_table` with `mode: "reconcile"` and maps built from the saved holder and class IDs. With the CLI, run `ultrametric cap-table reconcile cap-table.xlsx --company COMPANY_ID --maps maps.json`. Include `poolMap` to compare each option's plan.
 
 The result lists matched and differing totals, certificate field differences, positions missing on either side, and proposals: new stock events for positions missing from the ledger, and corrections for certificate differences. Differences in totals get no proposal, because the missing transaction has to be identified from documents. A holder or class that matches only by name is reported as unconfirmed and left out of the comparison until you map it. Reconcile needs the whole table in one request of up to 512 KiB.

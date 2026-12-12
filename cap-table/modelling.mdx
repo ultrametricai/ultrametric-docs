@@ -76,10 +76,11 @@ The agent calls `model_waterfall`. The result shows proceeds by holder and class
 
 ```sh
 ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000
-ultrametric cap-table waterfall --company COMPANY_ID --from 10000000 --to 100000000 --steps 10
+ultrametric cap-table waterfall --company COMPANY_ID --from 10M --to 100M --steps 10
+ultrametric cap-table waterfall --company COMPANY_ID --exits 10M,25M,50M --holder "Ada Park"
 ```
 
-Options with unvested shares need a treatment at exit (accelerate or cancel). The CLI sends `accelerate` when you omit `--unvested` and says so in the output. `--steps 10` splits the range into 10 equal intervals, so the result has 11 points. When class terms are incomplete, the result has `status: needs_review` with no proceeds; the CLI prints each item to record and the next step, and exits 3. SAFEs need a post-money cap and a resolved MFN election. Notes repay principal plus simple interest unless you give their conversion shares. A term you pass that differs from a recorded class term returns `CAP_TABLE_TERMS_CONFLICT`.
+Options with unvested shares need a treatment at exit (accelerate or cancel). The CLI sends `accelerate` when you omit `--unvested` and says so in the output. `--steps 10` asks for 10 exit values (2 to 101), both ends included, with the inner values on round amounts. `--exits` takes up to 20 exit values, and amounts take K, M or B suffixes. For a range or a list, the CLI shows proceeds by holder and by class at each exit value, with the marginal share of each dollar added since the previous value; `--holder` filters the holder rows in text output. Terms you pass in `classTerms` are listed as assumed terms. When class terms are incomplete, the result has `status: needs_review` with no proceeds; the CLI prints each item to record and the next step, and exits 3. SAFEs need a post-money cap and a resolved MFN election. Notes repay principal plus simple interest unless you give their conversion shares. A term you pass that differs from a recorded class term returns `CAP_TABLE_TERMS_CONFLICT`.
 
 ## 409A-style allocation
 

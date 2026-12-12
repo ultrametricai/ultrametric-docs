@@ -1,6 +1,6 @@
 ---
 title: "CLI commands"
-description: "Commands, arguments, and options for Ultrametric 0.5.12."
+description: "Commands, arguments, and options for Ultrametric 0.5.14."
 ---
 
 Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).
@@ -558,10 +558,12 @@ ultrametric cap-table waterfall [options]
 | --- | --- | --- | --- |
 | `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
-| `--exit <amount>` | Exit value in USD. |  | No |
-| `--from <amount>` | Lowest exit value for a range. |  | No |
-| `--to <amount>` | Highest exit value for a range. |  | No |
-| `--steps <number>` | Equal intervals in the range, from 1 to 100. The result has steps + 1 points, both ends included. |  | No |
+| `--exit <amount>` | One exit value in USD, such as 50000000 or 50M. |  | No |
+| `--exits <list>` | Up to 20 exit values separated by commas, such as 10M,15M,20M. |  | No |
+| `--from <amount>` | Lowest exit value for a range, such as 10M. |  | No |
+| `--to <amount>` | Highest exit value for a range, such as 100M. |  | No |
+| `--steps <number>` | Points in the range, from 2 to 101, both ends included. Inner points fall on round amounts. |  | No |
+| `--holder <name\|id>` | Show only holders whose name contains this text, or this holder ID. Text output only; --json returns every holder. |  | No |
 | `--exercise-mode <mode>` | Option exercise treatment. | gross, net | No |
 | `--unvested <treatment>` | Unvested awards at exit (default accelerate: they vest in full). | accelerate, cancel | No |
 | `--file <path>` | Extra API input as JSON, for example classTerms, deductions or notes; use - for stdin. |  | No |
@@ -681,6 +683,7 @@ ultrametric cap-table export [options]
 | `--update-key <uuid>` | Retry an uncertain export with its update key. |  | No |
 | `-y, --yes` | Save without the interactive confirmation. |  | No |
 | `--download-only` | Write the file without saving a document. Works with read-only access (advisers and directors). |  | No |
+| `--sheet <name>` | With --download-only and --format csv, write one detail sheet instead of the summary. | securities, classes, pools, convertibles, valuations, history | No |
 
 ## ultrametric cap-table directors
 

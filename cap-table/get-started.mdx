@@ -106,7 +106,10 @@ With the CLI:
 
 ```sh
 ultrametric cap-table export --company COMPANY_ID --format xlsx --out cap-table.xlsx
+ultrametric cap-table export --company COMPANY_ID --format csv --download-only --sheet securities --out securities.csv
 ```
+
+An XLSX export holds the cap table summary and the detail sheets: Securities, Classes, Pools, Convertibles, Valuations and History. A CSV holds one sheet; `--download-only --sheet` picks a detail sheet.
 
 The CLI asks for confirmation, checks the downloaded file's size and SHA-256, and writes a new file. It does not replace an existing file.
 
