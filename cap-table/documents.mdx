@@ -3,7 +3,7 @@ title: "Equity documents"
 description: "Generate equity documents from ledger records, then download them for review and signature."
 ---
 
-Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is not available.
+Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is in [preview](#signing-in-ultrametric-preview) for Ultrametric staff organizations only.
 
 ```text
 Draft the RSU award notice for Bo Chen's grant from yesterday.
@@ -45,6 +45,29 @@ Each publisher's own terms apply. You still record these instruments in the [cap
 The generated PDF is a draft. Read the saved document with `get_context` and its record ID; the file details include a download link that requires your Ultrametric sign-in. Have counsel review the draft, then sign it with your usual signing process.
 
 After signing, ask the agent to record the approval on the ledger event: its kind, such as board consent, its date, and a saved company document when you have one. See [approvals](/cap-table/history#approvals).
+
+## Signing in Ultrametric (preview)
+
+Signing in Ultrametric is in preview for Ultrametric staff organizations. In every other organization the agent is not offered the signing tools, and `create_equity_document` says to sign outside Ultrametric as described above.
+
+In a staff organization, an Owner or Admin signs a document in these steps:
+
+1. **Prepare.** The agent calls `prepare_signing_request` with the exact saved PDF revision and its SHA-256, a title, the document type, a deadline within 90 days, a contact email, and up to 20 recipients with a name, email and role. A board consent defaults to the directors in office on its consent date. Preparing does not send, sign, record funding or issue shares.
+2. **Issue.** `update_signing_request` with `action: "issue"` creates one private invitation for each recipient. Ultrametric sends no email.
+3. **Deliver.** The admin gives each invitation to its named recipient. `reissue` replaces one recipient's invitation, `extend` moves the deadline, and `void` cancels the request.
+4. **Review and sign.** The recipient signs in to Ultrametric with the invited email, which must be verified, and gives the invitation to their agent. `review_signing_document` opens a signing form with the document hash and the consent disclosure. The recipient downloads and reads the PDF, then signs with a typed name or declines with a reason in the form. The agent cannot sign or decline for a person.
+5. **Archive.** When every recipient has signed, Ultrametric saves the signed archive as the next revision of the document. `get_signing_requests` shows each request's status and history.
+
+### Verify a signed archive
+
+A signed archive is the original PDF followed by evidence pages. It has two attachments: `original.pdf`, the exact bytes sent for signature, and `signature-evidence.json`, which holds the evidence and a certificate. To check an archive:
+
+1. Save both attachments, from the attachments panel of a PDF reader or with `pdfdetach -saveall signed.pdf`.
+2. Compute the SHA-256 of `original.pdf`. It must equal the value on the evidence pages and `evidence.document.sha256`.
+3. Get the public keys from [https://api.ultrametric.ai/.well-known/signing-jwks.json](https://api.ultrametric.ai/.well-known/signing-jwks.json). Enter this address yourself; do not use an address or key from the archive.
+4. Verify `certificate` with a JOSE library: algorithm `ES256`, the key whose `kid` matches the JWT header, issuer `https://api.ultrametric.ai/signing` and audience `um-signing-evidence`. Its `evidence` claim must equal the attached `evidence`, and `evidence.signingKey` must equal the published key.
+
+A valid certificate shows that Ultrametric sealed the evidence for those original bytes. It does not show that the rendered pages of the enclosing PDF are unchanged, and it is not a PAdES signature or a qualified timestamp. To check the whole archive, compare its SHA-256 with the archive hash from `get_signing_requests`.
 
 ## License and disclaimer
 

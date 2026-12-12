@@ -11,7 +11,7 @@ These tools are added to the [general MCP tools](/mcp/tools) in every organizati
 
 | Tool | Purpose | Saves | Example request |
 | --- | --- | --- | --- |
-| `get_cap_table` | Read dated ownership, holders, securities, events, rounds or approvals, with integrity findings. Optional as-converted view. | No | "Show the cap table as of today, fully diluted." |
+| `get_cap_table` | Read dated ownership, holders, securities, events, rounds or approvals, with integrity findings. Optional as-converted view. `collection: "compliance"` returns Rule 701 headroom, Form 3921 data, QSBS per holder, 83(b) status and 409A checks; `collection: "stock_compensation"` returns ASC 718 expense. | No | "Show the cap table as of today, fully diluted." |
 | `preview_cap_table_update` | Validate up to ten ledger records or corrections and show ownership after them. Returns the ledger revision to save against. | No | "Preview a 250,000-share ISO grant to Bo Chen at $0.10." |
 | `save_update` | Save previewed records with the previewed ledger revision. Also saves holders and other company context. | Yes | "Save that grant." |
 | `reconcile_cap_table` | Propose ledger records from an Excel or CSV export (`mode: "import"`), or compare the stock in an export with the saved ledger (`mode: "reconcile"`). | No | "Here's our Carta export. Move our cap table into Ultrametric." |
@@ -24,8 +24,23 @@ These tools are added to the [general MCP tools](/mcp/tools) in every organizati
 | `board_directors` | List the board on a date and its history, show who approved a ledger event, and (owners and admins) add, update and remove directors. | Yes, for changes | "Who was on the board on 1 June 2025?" |
 | `adviser_access` | For owners and admins: list advisers and set or end their read-only access. | Yes | "End our auditor's access on 31 March." |
 | `show_context` | With `collection: "cap_table"`, display the cap table view with CSV and Excel export controls. | Export controls save a draft document | "Show the cap table and export it to Excel." |
+| `export_cap_table` | Save a cap table summary, pinned to a ledger revision, as a protected draft document. Called by the export controls in the cap table view, not by the agent. | Yes, a draft document | Use the export controls in the cap table view. |
 | `open_process` | Create a company with `createCompany` and `companyName`, or open a run to get the keys `save_update` needs. | Yes | "Create Example Labs, Inc. in Ultrametric." |
 | `get_context` | Find the company ID and saved documents. | No | "Which companies do I have in Ultrametric?" |
+
+### Signing tools (staff preview)
+
+[Signing in Ultrametric](/cap-table/documents#signing-in-ultrametric-preview) is in preview for Ultrametric staff organizations. Other organizations are not offered these tools. The company tools need the Owner or Admin role. The recipient tools are offered to the person named in an invitation, signed in with that verified email.
+
+| Tool | Purpose | Saves | Example request |
+| --- | --- | --- | --- |
+| `prepare_signing_request` | Prepare recipient signatures for an exact saved PDF revision. Does not send, sign, record funding or issue shares. | Yes | "Prepare the board consent for signature by the directors, due in 14 days." |
+| `update_signing_request` | `issue` the invitations, `reissue` one recipient's invitation, `extend` the deadline, `void` the request, or `finalize` to retry its archive. Sends no email. | Yes | "Issue the invitations for that request." |
+| `get_signing_requests` | Read signing status and history for one request or the company. | No | "Who has not signed the board consent yet?" |
+| `review_signing_document` | For a recipient: open the signing form for an invitation, with the document hash and consent disclosure. Does not sign. | No | "Open this signing invitation." |
+| `signing_document` | For a recipient: download the invited PDF or the signed archive in the signing form. Called by the form. | No | Use the download control in the signing form. |
+| `execute_signature` | For a recipient: apply the signature the person confirmed in the form. Called by the form; the agent cannot sign for a person. | Yes | Sign in the signing form. |
+| `decline_signature` | For a recipient: record the person's decision to decline, with a reason. Called by the form. | Yes | Decline in the signing form. |
 
 ## CLI commands
 
@@ -34,6 +49,9 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 | Command | Purpose | Saves | Example |
 | --- | --- | --- | --- |
 | `process open` | Create a company with `--create-company --company-name`, or open a run. | Yes | `ultrametric process open set-up-cap-table --create-company --company-name "Example Labs, Inc."` |
+| `cap-table create` | Create a company for a new cap table and print its company ID; `--jurisdiction`, `--entity-type`. Same as `process open set-up-cap-table --create-company`. | Yes | `ultrametric cap-table create --name "Example Labs, Inc." --jurisdiction US-DE` |
+| `cap-table holders` | `add` a person or entity as a holder and print its holder ID, or `list` holders with their IDs. | `add` | `ultrametric cap-table holders add --company COMPANY_ID --name "Ada Example"` |
+| `cap-table example` | Print a fictional record to edit and save with `apply`, such as `founder-stock`, `option-grant` or `valuation`. Without a name, list the examples. | No | `ultrametric cap-table example option-grant > grant.json` |
 | `cap-table show` | Show dated ownership; `--as-converted`, `--price-per-share`, `--known-at`. | No | `ultrametric cap-table show --company COMPANY_ID --as-of 2026-11-30` |
 | `cap-table preview` | Validate records from a JSON file and show ownership after them. | No | `ultrametric cap-table preview --company COMPANY_ID --file records.json` |
 | `cap-table apply` | Preview up to ten records, confirm, then save them. | Yes | `ultrametric cap-table apply --company COMPANY_ID --file records.json` |
@@ -42,6 +60,7 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 | `cap-table round` | Model a priced round, or a secondary sale or tender offer from `--file`. | No | `ultrametric cap-table round --company COMPANY_ID --class CLASS_ID --pool POOL_ID --pre-money 20000000 --pool-target 10 --invest HOLDER_ID=5000000` |
 | `cap-table waterfall` | Model exit proceeds at one value or a range. | No | `ultrametric cap-table waterfall --company COMPANY_ID --exit 50000000` |
 | `cap-table 409a` | Prototype 409A-style allocation. Not a valuation or strike price. | No | `ultrametric cap-table 409a --company COMPANY_ID --file method.json` |
+| `cap-table expense` | Report ASC 718 stock-based compensation expense from the ledger; `--from`, `--frequency`, `--attribution`, `--forfeitures`, assumptions in `--file`. | No | `ultrametric cap-table expense --company COMPANY_ID --frequency quarter` |
 | `cap-table audit` (alias `history`) | Show who changed equity and holder records, and when. | No | `ultrametric cap-table audit --company COMPANY_ID --from 2026-11-01T00:00:00Z` |
 | `cap-table export` | Save a CSV or Excel summary as a protected draft document and download it. `--download-only` writes the file without saving, for advisers and directors. | Yes, a draft document, unless `--download-only` | `ultrametric cap-table export --company COMPANY_ID --format xlsx --out cap-table.xlsx` |
 | `cap-table directors` | `list`, `add`, `update`, `remove` and `approval EVENT_ID` for the board of directors. | `add`, `update`, `remove` | `ultrametric cap-table directors list --company COMPANY_ID --as-of 2025-06-01` |
@@ -52,6 +71,12 @@ Every `cap-table` command takes `--company COMPANY_ID`. Commands that read a dat
 Commands that save ask for confirmation. Add `--yes` to skip it; `--json` never prompts, so it requires `--yes`. Before each save, the CLI writes the exact request to a private retry file. After an uncertain result, the error names that file, and `cap-table resume` resends it with the same update key.
 
 The `equity` commands (`list`, `accept`, `request-exercise`, `documents`, `summary`, `exit`, `cap-table`, `export`, `invite`, `status`, `approve`, `reject`, `revoke`, `resume`) and `investor rights` (`set`, `list`, `remove`) call the same operation as `stakeholder_equity`. Holders run `list`, `documents` and `exit` with their own verified sign-in; `summary` needs summary or full information rights, and `cap-table` and `export` need full rights. `accept` and `request-exercise` return `STAKEHOLDER_READ_ONLY` for now. `invite`, `status`, `approve`, `reject`, `revoke` and `investor rights` need the Owner or Admin role.
+
+## 409A valuations and ASC 718 expense
+
+A 409A valuation is a ledger record: a `share_valuation` event with `valuationMethod: "409a"`, the class, the value per share, the effective date and, optionally, the report date and provider. Record it like any other event, with `preview_cap_table_update` and `save_update`, or with `cap-table example valuation` and `cap-table apply`. An import with `reconcile_cap_table` also proposes the 409A valuations in the sheet. `get_cap_table` with `collection: "compliance"` checks grants against these valuations, and the Valuations sheet of an Excel export lists them.
+
+ASC 718 expense is computed from the ledger each time you ask; it is not saved. `get_cap_table` with `collection: "stock_compensation"` and assumptions in `stockComp`, or `ultrametric cap-table expense`, returns grant-date fair values, expense by period, unrecognized cost, roll-forwards and disclosure items. Every result needs review by the preparer.
 
 ## Retries and conflicts
 
