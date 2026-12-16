@@ -1,0 +1,19 @@
+scripts/parity.mjs
+  s_ebad0db058dc86::t_b3f9f6fee95e6f 1-12,14-29,31-40,42-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "47e757adf9b3a1cbb437fabe661e95b61fc6b74c",
+  "prompts": {},
+  "sessions": {
+    "s_ebad0db058dc86": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "267244c5-c0c0-47e8-987d-f68871eef4fd",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Jude Gomila <jude.gomila@gmail.com>"
+    }
+  }
+}
