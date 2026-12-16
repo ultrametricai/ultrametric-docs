@@ -41,7 +41,7 @@ The person signs in with a verified email that matches the grant and asks their 
 Show me the data rooms shared with me.
 ```
 
-`stakeholder_equity` with `action: "room"` lists the rooms shared with that email. With the `companyId` and `roomId`, it returns the room's documents at their current revision and the cap table view the grant allows. With a `documentId` and its current `documentRevision`, it returns the file and its SHA-256 digest. A person reads only the rooms shared with their email, and only the documents in those rooms.
+`stakeholder_equity` with `action: "room"` lists the rooms shared with that email. With the `companyId` and `roomId`, it returns the room's documents at their current revision and the cap table view the grant allows. For the full view, a later page takes `after` with the `ledgerRevision` from the first page. With a `documentId` and its current `documentRevision`, it returns the file and its SHA-256 digest. A person reads only the rooms shared with their email, and only the documents in those rooms.
 
 ### Revoke access and expiry
 
@@ -99,6 +99,7 @@ The ledger change history shows the owner or admin who approved as the person wh
 
 - Recipients sign in to Ultrametric and read rooms through their agent. There are no anonymous links, no web portal and no email invitations.
 - Recipients can download the files in a room. Ultrametric does not watermark files, restrict printing, or offer view-only documents.
+- File downloads, including downloads from a room, need document files to be enabled for the downloading person's Ultrametric account. Without it, the room still lists its documents and cap table view, and a download returns `DATA_ROOM_DISABLED`.
 - A room shares each document's current revision. A later revision, such as a signed copy, replaces the earlier one in the room.
 - Investors and counsel cannot upload documents into a room, add comments or ask questions in it.
 - Counsel cannot save ledger records, approve their own proposals, change holders, the board, information rights or adviser access, or administer signing. Every ledger change from counsel needs approval by an owner or admin.
