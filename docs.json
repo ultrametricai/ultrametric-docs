@@ -34,6 +34,7 @@
           "cap-table/modelling",
           "cap-table/history",
           "cap-table/documents",
+          "cap-table/data-room-and-counsel",
           "cap-table/tools",
           "cap-table/limits"
         ]
