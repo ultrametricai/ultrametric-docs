@@ -37,7 +37,7 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | --- | --- | --- | --- | --- |
 | Search published research and rankings | Knowledge view | `POST /knowledge/list` | `list_knowledge` | `ultrametric knowledge list` |
 | Read one research item | Knowledge view and process step map: vendor details | `POST /knowledge/get` | `get_knowledge` | `ultrametric knowledge get` |
-| Display arena rankings or one ranked product. HTTP and CLI return the same data without the visual view. |  | `POST /knowledge/get` | `show_knowledge` | `ultrametric knowledge get` |
+| Display arena rankings or one ranked product. HTTP and CLI return the same data without the visual view. |  | `POST /knowledge/list`, `POST /knowledge/get` | `show_knowledge` | `ultrametric knowledge list`, `ultrametric knowledge get` |
 
 ## Cap table
 

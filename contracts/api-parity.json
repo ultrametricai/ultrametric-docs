@@ -207,6 +207,10 @@
       "http": [
         {
           "method": "POST",
+          "path": "/knowledge/list"
+        },
+        {
+          "method": "POST",
           "path": "/knowledge/get"
         }
       ],
@@ -214,6 +218,7 @@
         "show_knowledge"
       ],
       "cli": [
+        "knowledge list",
         "knowledge get"
       ],
       "note": "HTTP and CLI return the same data without the visual view."
