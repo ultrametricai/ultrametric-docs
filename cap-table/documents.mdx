@@ -3,7 +3,7 @@ title: "Equity documents"
 description: "Generate equity documents from ledger records, then download them for review and signature."
 ---
 
-Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is in [preview](#signing-in-ultrametric-preview) for Ultrametric staff organizations only.
+Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is a [preview](#signing-in-ultrametric-preview) limited to allowlisted organizations, currently Ultrametric staff organizations.
 
 ```text
 Draft the RSU award notice for Bo Chen's grant from yesterday.
@@ -24,6 +24,7 @@ The templates are in the public [`open-documents/templates`](https://github.com/
 | `us-de-stockholder-consent` | Stockholder consent for plan approval and reserve increase |
 | `us-de-stock-certificate` | Stock certificate |
 | `us-de-uncertificated-share-notice` | Notice of issuance of uncertificated shares |
+| `yc-post-money-safe` | Y Combinator's post-money SAFE, filled for one SAFE. See [SAFE issuance](#safe-issuance) |
 
 The RSU award and the consents name your company's plan and work with any publisher's plan. Confirm that the plan permits RSUs before you use the RSU award.
 
@@ -33,12 +34,38 @@ Ultrametric has no template where a standard form is already in use. Use these i
 
 | Document | Form to use |
 | --- | --- |
-| SAFE | [Y Combinator's SAFE](https://www.ycombinator.com/documents), unmodified except for the blanks and brackets |
+| Pre-money SAFE, or a SAFE with both a valuation cap and a discount | [Y Combinator's SAFE documents](https://www.ycombinator.com/documents), unmodified except for the blanks and brackets. YC publishes no post-money form with both a cap and a discount |
+| Convertible note | A published form reviewed by counsel, such as [Cooley's Series Seed Notes](https://github.com/CooleyLLP/seriesseed/tree/master/notes) (CC0) |
 | Section 83(b) election | [IRS Form 15620](https://www.irs.gov/pub/irs-pdf/f15620.pdf) |
 | Equity incentive plan and option grant | [Orrick Stock Plan Toolkit](https://www.orrick.com/en/tech-studio/forms/Stock-Plan-Toolkit) |
 | Restricted stock purchase agreement | [Cooley GO incorporation package](https://www.cooleygo.com/documents/incorporation-package-delaware/) or [Orrick Incorporation Toolkit](https://www.orrick.com/en/tech-studio/forms/Incorporation-Toolkit) |
 
-Each publisher's own terms apply. You still record these instruments in the [cap table](/cap-table/get-started).
+Each publisher's own terms apply. You still record these instruments in the [cap table](/cap-table/get-started). A note or SAFE signed through Ultrametric from an uploaded PDF links to its signing request when you record it.
+
+## SAFE issuance
+
+The `yc-post-money-safe` template fills one of Y Combinator's US post-money SAFE forms from a SAFE record. The SAFE's terms select the form:
+
+| SAFE terms | Form |
+| --- | --- |
+| Valuation cap only | [Post-Money Safe - Valuation Cap Only](https://www.ycombinator.com/documents), Version 1.2 |
+| Discount only | [Post-Money Safe - Discount Only](https://www.ycombinator.com/documents), Version 1.2 |
+| MFN, no cap and no discount | [Post-Money Safe - MFN Only](https://www.ycombinator.com/documents), Version 1.3 |
+
+Ultrametric fills only the blanks and bracketed terms: the company name, state of incorporation, investor name, purchase amount, date, valuation cap or discount rate, governing law, and the signature page. Every other word of the form is unchanged, and the PDF keeps YC's copyright and Creative Commons notice. Amounts are in US dollars. A pre-money SAFE, a SAFE with both a cap and a discount, or one with more than one of these terms returns `STANDARD_FORM`; use YC's form directly and upload the reviewed PDF.
+
+```text
+Issue a $250,000 SAFE to Ada Investor at a $10M post-money cap. I sign as CEO.
+```
+
+1. **Create.** Save the investor as a person or entity first if the company does not have them. The agent calls `create_equity_document` with `template: "yc-post-money-safe"`, the unsaved SAFE record and the company signatory's name and title. The company and investor names come from the ledger. The state of incorporation defaults to the company's US state, and governing law to the state of incorporation. Notice addresses and emails are optional. The result is a protected draft PDF and the two signing recipients: the company signatory and the investor. Nothing is recorded on the cap table yet.
+2. **Send.** In an allowlisted organization, the agent prepares the signing request with both recipients and their emails, a deadline and a contact email, then issues it. Ultrametric sends no email: you give each invitation to its recipient.
+3. **Sign.** The company signatory and the investor each review and sign in the signing form, as in [signing in Ultrametric](#signing-in-ultrametric-preview).
+4. **Record.** When both have signed, `update_signing_request` with `action: "finalize"` (or `get_signing_requests` for the request) returns `proposedRecords`: the SAFE with its terms, the YC form it uses, the signing request, the signed copy of the document and the signature date. The agent shows them and previews them with `preview_cap_table_update`; it saves them only after you confirm. Recipients never receive the proposal.
+
+After saving, the cap table shows the SAFE with its signing evidence, and [round modelling](/cap-table/modelling) converts it on its recorded terms. Signing does not record payment: record the funding date when the money arrives.
+
+In an organization without signing, follow step 1, download the PDF, sign it outside Ultrametric, and record the SAFE with its terms.
 
 ## Download and sign
 
@@ -48,15 +75,15 @@ After signing, ask the agent to record the approval on the ledger event: its kin
 
 ## Signing in Ultrametric (preview)
 
-Signing in Ultrametric is in preview for Ultrametric staff organizations. In every other organization the agent is not offered the signing tools, and `create_equity_document` says to sign outside Ultrametric as described above.
+Signing in Ultrametric is a preview limited to allowlisted organizations, currently Ultrametric staff organizations. Only their Owners and Admins can send documents for signature. In every other organization the agent is not offered the signing tools, and `create_equity_document` says to sign outside Ultrametric as described above.
 
-In a staff organization, an Owner or Admin signs a document in these steps:
+In an allowlisted organization, an Owner or Admin signs a document in these steps:
 
 1. **Prepare.** The agent calls `prepare_signing_request` with the exact saved PDF revision and its SHA-256, a title, the document type, a deadline within 90 days, a contact email, and up to 20 recipients with a name, email and role. A board consent defaults to the directors in office on its consent date. Preparing does not send, sign, record funding or issue shares.
 2. **Issue.** `update_signing_request` with `action: "issue"` creates one private invitation for each recipient. Ultrametric sends no email.
 3. **Deliver.** The admin gives each invitation to its named recipient. `reissue` replaces one recipient's invitation, `extend` moves the deadline, and `void` cancels the request.
 4. **Review and sign.** The recipient signs in to Ultrametric with the invited email, which must be verified, and gives the invitation to their agent. `review_signing_document` opens a signing form with the document hash and the consent disclosure. The recipient downloads and reads the PDF, then signs with a typed name or declines with a reason in the form. The agent cannot sign or decline for a person.
-5. **Archive.** When every recipient has signed, Ultrametric saves the signed archive as the next revision of the document. `get_signing_requests` shows each request's status and history.
+5. **Archive.** When every recipient has signed, Ultrametric saves the signed archive as the next revision of the document. `get_signing_requests` shows each request's status and history. For a document made with `yc-post-money-safe`, `finalize` also returns the SAFE to record; see [SAFE issuance](#safe-issuance).
 
 ### Verify a signed archive
 
