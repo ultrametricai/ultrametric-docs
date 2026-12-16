@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, matchesGlob, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { renderFromContracts } from './parity.mjs';
 
 const root = process.cwd();
 const config = JSON.parse(await readFile('docs.json', 'utf8'));
@@ -24,7 +25,7 @@ const pages = config.navigation.groups.flatMap(group => group.pages);
 assert.equal(new Set(pages).size, pages.length);
 const ignorePatterns = (await readFile('.mintignore', 'utf8')).split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'));
 const ignored = path => ignorePatterns.some(pattern => pattern.endsWith('/') ? path.startsWith(pattern) : matchesGlob(path, pattern));
-for (const path of ['AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'scripts/check.mjs', 'package.json', 'contracts/generated.json', 'contracts/cli-commands.json']) {
+for (const path of ['AGENTS.md', 'CONTRIBUTING.md', 'README.md', 'scripts/check.mjs', 'package.json', 'contracts/generated.json', 'contracts/cli-commands.json', 'contracts/api-parity.json']) {
   assert.ok(ignored(path), `Maintenance file must be excluded from the site: ${path}`);
 }
 for (const path of ['contracts/mcp-tools.json']) assert.ok(!ignored(path), `Public schema must be available: ${path}`);
@@ -76,6 +77,7 @@ for (const path of [...pages.map(page => `${page}.mdx`), 'README.md', 'CONTRIBUT
     }
   }
 }
+assert.equal(await readFile('api/parity.mdx', 'utf8'), await renderFromContracts(), 'Regenerate api/parity.mdx with npm run parity.');
 assert.equal(cli.schemaVersion, 1);
 assert.equal(cli.data.name, 'ultrametric');
 const byName = new Map(mcp.tools.map(tool => [tool.name, tool]));
@@ -90,5 +92,5 @@ for (const path of files) {
   const text = await readFile(path, 'utf8');
   assert.ok(!/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:sk_live_|ghp_)[A-Za-z0-9]{15,}/.test(text), `Potential credential: ${path}`);
 }
-console.log(`PASS: ${pages.length} navigated MDX pages; local links; public content rules; site exclusions; JSON contracts; six MCP effect annotations; CLI discovery; credential-pattern scan.`);
+console.log(`PASS: ${pages.length} navigated MDX pages; local links; public content rules; site exclusions; JSON contracts; API parity coverage; six MCP effect annotations; CLI discovery; credential-pattern scan.`);
 console.log('This check does not compile MDX, render Mintlify, authenticate a client, or validate external links.');

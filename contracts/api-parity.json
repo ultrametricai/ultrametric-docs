@@ -1,0 +1,844 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": "2026-12-16",
+  "rows": [
+    {
+      "area": "Account",
+      "action": "Check the signed-in account, organization and process access",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/status"
+        },
+        {
+          "method": "POST",
+          "path": "/status"
+        }
+      ],
+      "mcp": [
+        "status"
+      ],
+      "cli": [
+        "auth status"
+      ],
+      "note": "`auth status` reports the saved CLI session; it does not check process access."
+    },
+    {
+      "area": "Processes",
+      "action": "List available processes",
+      "view": "Process catalog: more processes",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/processes"
+        }
+      ],
+      "mcp": [
+        "list_processes"
+      ],
+      "cli": [
+        "process list"
+      ]
+    },
+    {
+      "area": "Processes",
+      "action": "Read a process guide",
+      "view": "Process step map",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/processes/{id}"
+        }
+      ],
+      "mcp": [
+        "get_process"
+      ],
+      "cli": [
+        "process get"
+      ]
+    },
+    {
+      "area": "Processes",
+      "action": "Display the process catalog or a step map",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/processes"
+        },
+        {
+          "method": "GET",
+          "path": "/processes/{id}"
+        }
+      ],
+      "mcp": [
+        "show_processes"
+      ],
+      "cli": [
+        "process list",
+        "process get"
+      ],
+      "note": "HTTP and CLI return the same data without the visual view."
+    },
+    {
+      "area": "Processes",
+      "action": "Start or resume a run, or create a company",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/context/open"
+        }
+      ],
+      "mcp": [
+        "open_process"
+      ],
+      "cli": [
+        "process open",
+        "cap-table create"
+      ]
+    },
+    {
+      "area": "Saved context",
+      "action": "Save progress, records and documents",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/context/save"
+        },
+        {
+          "method": "PUT",
+          "path": "/context/documents/{recordId}/revisions/{revision}/content"
+        }
+      ],
+      "mcp": [
+        "save_update"
+      ],
+      "cli": [
+        "context save",
+        "cap-table holders add"
+      ]
+    },
+    {
+      "area": "Saved context",
+      "action": "Read saved companies, records and runs",
+      "view": "Company records and data room views",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/context/get"
+        }
+      ],
+      "mcp": [
+        "get_context"
+      ],
+      "cli": [
+        "context get",
+        "cap-table holders list"
+      ]
+    },
+    {
+      "area": "Saved context",
+      "action": "Display saved records, a company profile or the data room",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/context/get"
+        }
+      ],
+      "mcp": [
+        "show_context"
+      ],
+      "cli": [
+        "context get"
+      ],
+      "note": "HTTP and CLI return the same data without the visual view."
+    },
+    {
+      "area": "Saved context",
+      "action": "Download a saved document file",
+      "view": "Data room and cap table views: download",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/context/documents/{recordId}/revisions/{revision}/content"
+        }
+      ],
+      "mcp": [
+        "read_document_file"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Knowledge",
+      "action": "Search published research and rankings",
+      "view": "Knowledge view",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/knowledge/list"
+        }
+      ],
+      "mcp": [
+        "list_knowledge"
+      ],
+      "cli": [
+        "knowledge list"
+      ]
+    },
+    {
+      "area": "Knowledge",
+      "action": "Read one research item",
+      "view": "Knowledge view and process step map: vendor details",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/knowledge/get"
+        }
+      ],
+      "mcp": [
+        "get_knowledge"
+      ],
+      "cli": [
+        "knowledge get"
+      ]
+    },
+    {
+      "area": "Knowledge",
+      "action": "Display arena rankings or one ranked product",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/knowledge/get"
+        }
+      ],
+      "mcp": [
+        "show_knowledge"
+      ],
+      "cli": [
+        "knowledge get"
+      ],
+      "note": "HTTP and CLI return the same data without the visual view."
+    },
+    {
+      "area": "Cap table",
+      "action": "Read dated ownership, holders, securities, events and rounds",
+      "view": "Cap table view: open, previous page, next page",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/read"
+        }
+      ],
+      "mcp": [
+        "get_cap_table",
+        "show_context"
+      ],
+      "cli": [
+        "cap-table show"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Export a CSV or Excel summary and save it as a draft document",
+      "view": "Cap table view: Export CSV, Export Excel",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/export"
+        }
+      ],
+      "mcp": [
+        "export_cap_table"
+      ],
+      "cli": [
+        "cap-table export"
+      ],
+      "note": "`export_cap_table` is called by the view, not by the agent. HTTP with `download: true` and `cap-table export --download-only` return the file without saving."
+    },
+    {
+      "area": "Cap table",
+      "action": "Validate ledger records before saving",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/preview"
+        }
+      ],
+      "mcp": [
+        "preview_cap_table_update"
+      ],
+      "cli": [
+        "cap-table preview"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Save previewed ledger records",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/context/save"
+        }
+      ],
+      "mcp": [
+        "preview_cap_table_update",
+        "save_update"
+      ],
+      "cli": [
+        "cap-table apply",
+        "cap-table resume"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Import or reconcile an Excel or CSV cap table",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/reconcile"
+        }
+      ],
+      "mcp": [
+        "reconcile_cap_table"
+      ],
+      "cli": [
+        "cap-table import",
+        "cap-table reconcile"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Model a financing round, secondary sale or tender offer",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/model"
+        }
+      ],
+      "mcp": [
+        "model_cap_table_round"
+      ],
+      "cli": [
+        "cap-table round"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Model exit proceeds",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/waterfall"
+        }
+      ],
+      "mcp": [
+        "model_waterfall"
+      ],
+      "cli": [
+        "cap-table waterfall"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Prototype a 409A-style allocation",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/409a-prototype"
+        }
+      ],
+      "mcp": [
+        "model_409a_prototype"
+      ],
+      "cli": [
+        "cap-table 409a"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Report ASC 718 stock compensation expense",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/read"
+        }
+      ],
+      "mcp": [
+        "get_cap_table"
+      ],
+      "cli": [
+        "cap-table expense"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Read the change history of equity and holder records",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/audit"
+        }
+      ],
+      "mcp": [
+        "get_cap_table_audit"
+      ],
+      "cli": [
+        "cap-table audit"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "Draft an equity document from a template",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/document"
+        }
+      ],
+      "mcp": [
+        "create_equity_document"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Cap table",
+      "action": "List, add, update and remove directors, or show who approved an event",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/directors"
+        }
+      ],
+      "mcp": [
+        "board_directors"
+      ],
+      "cli": [
+        "cap-table directors list",
+        "cap-table directors add",
+        "cap-table directors update",
+        "cap-table directors remove",
+        "cap-table directors approval"
+      ]
+    },
+    {
+      "area": "Cap table",
+      "action": "List advisers and set or end their read-only access",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/advisers"
+        }
+      ],
+      "mcp": [
+        "adviser_access"
+      ],
+      "cli": [
+        "access adviser list",
+        "access adviser set",
+        "access adviser remove"
+      ]
+    },
+    {
+      "area": "Holders and investors",
+      "action": "List own securities, read linked documents, accept a grant or request an exercise",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/equity/stakeholder"
+        }
+      ],
+      "mcp": [
+        "stakeholder_equity"
+      ],
+      "cli": [
+        "equity list",
+        "equity documents",
+        "equity accept",
+        "equity request-exercise",
+        "equity resume"
+      ]
+    },
+    {
+      "area": "Holders and investors",
+      "action": "Read company totals, model own exit proceeds, read or export the full cap table",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/equity/stakeholder"
+        }
+      ],
+      "mcp": [
+        "stakeholder_equity"
+      ],
+      "cli": [
+        "equity summary",
+        "equity exit",
+        "equity cap-table",
+        "equity export"
+      ]
+    },
+    {
+      "area": "Holders and investors",
+      "action": "Invite holders, list invitations, decide exercise requests and revoke access",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/equity/stakeholder"
+        }
+      ],
+      "mcp": [
+        "stakeholder_equity"
+      ],
+      "cli": [
+        "equity invite",
+        "equity status",
+        "equity approve",
+        "equity reject",
+        "equity revoke"
+      ]
+    },
+    {
+      "area": "Holders and investors",
+      "action": "Set, list and remove investor information rights",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/equity/stakeholder"
+        }
+      ],
+      "mcp": [
+        "stakeholder_equity"
+      ],
+      "cli": [
+        "investor rights set",
+        "investor rights list",
+        "investor rights remove"
+      ]
+    },
+    {
+      "area": "Signing",
+      "action": "Prepare a signing request for a saved PDF",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/prepare"
+        }
+      ],
+      "mcp": [
+        "prepare_signing_request"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Read signing status and history",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/get"
+        }
+      ],
+      "mcp": [
+        "get_signing_requests"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Issue or reissue invitations, extend the deadline, void a request or retry its archive",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/signing/reissue"
+        },
+        {
+          "method": "POST",
+          "path": "/signing/extend"
+        },
+        {
+          "method": "POST",
+          "path": "/signing/void"
+        },
+        {
+          "method": "POST",
+          "path": "/signing/finalize"
+        }
+      ],
+      "mcp": [
+        "update_signing_request"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Download a request's PDF or signed archive as the company",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/download"
+        }
+      ],
+      "mcp": [],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Open the signing form for an invitation",
+      "view": "Signing form",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/review"
+        }
+      ],
+      "mcp": [
+        "review_signing_document"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Download the invited PDF or the signed archive as a recipient",
+      "view": "Signing form: download",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/document"
+        },
+        {
+          "method": "POST",
+          "path": "/signing/recipientDownload"
+        }
+      ],
+      "mcp": [
+        "signing_document"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Sign",
+      "view": "Signing form: sign",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/sign"
+        }
+      ],
+      "mcp": [
+        "execute_signature"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Decline to sign",
+      "view": "Signing form: decline",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/decline"
+        }
+      ],
+      "mcp": [
+        "decline_signature"
+      ],
+      "cli": []
+    },
+    {
+      "area": "Signing",
+      "action": "Read a recipient's invitation status or retry the archive as a recipient",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/recipientStatus"
+        },
+        {
+          "method": "POST",
+          "path": "/signing/recipientFinalize"
+        }
+      ],
+      "mcp": [],
+      "cli": []
+    }
+  ],
+  "serviceEndpoints": [
+    {
+      "method": "GET",
+      "path": "/auth/workspace",
+      "purpose": "Workspace selection during CLI sign-in"
+    },
+    {
+      "method": "POST",
+      "path": "/analytics/install",
+      "purpose": "CLI skill setup report from `init`"
+    },
+    {
+      "method": "POST",
+      "path": "/analytics/app-events",
+      "purpose": "View product events"
+    },
+    {
+      "method": "POST",
+      "path": "/views/vendor-selector",
+      "purpose": "Conversation snapshot validation"
+    },
+    {
+      "method": "POST",
+      "path": "/views/process-list",
+      "purpose": "Conversation snapshot validation"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/workos/profile",
+      "purpose": "WorkOS profile webhook"
+    },
+    {
+      "method": "GET",
+      "path": "/internal/status",
+      "purpose": "Staff status dashboard"
+    },
+    {
+      "method": "POST",
+      "path": "/trials/create",
+      "purpose": "Staff supervised trials"
+    },
+    {
+      "method": "POST",
+      "path": "/trials/record",
+      "purpose": "Staff supervised trials"
+    },
+    {
+      "method": "POST",
+      "path": "/trials/review",
+      "purpose": "Staff supervised trials"
+    },
+    {
+      "method": "POST",
+      "path": "/trials/get",
+      "purpose": "Staff supervised trials"
+    },
+    {
+      "method": "POST",
+      "path": "/trials/list",
+      "purpose": "Staff supervised trials"
+    }
+  ],
+  "localCliCommands": [
+    {
+      "command": "auth login",
+      "purpose": "Sign in through WorkOS"
+    },
+    {
+      "command": "auth complete",
+      "purpose": "Finish a pending sign-in"
+    },
+    {
+      "command": "auth logout",
+      "purpose": "Remove the saved session"
+    },
+    {
+      "command": "init",
+      "purpose": "Install the agent skill"
+    },
+    {
+      "command": "context schema",
+      "purpose": "Print an input schema from the HTTP contract"
+    },
+    {
+      "command": "cap-table schema",
+      "purpose": "Print an input schema from the HTTP contract"
+    },
+    {
+      "command": "cap-table example",
+      "purpose": "Print a fictional ledger record"
+    },
+    {
+      "command": "understand",
+      "purpose": "Local project guidance"
+    },
+    {
+      "command": "companies schema",
+      "purpose": "Local company profiles"
+    },
+    {
+      "command": "companies validate",
+      "purpose": "Local company profiles"
+    },
+    {
+      "command": "companies save",
+      "purpose": "Local company profiles"
+    },
+    {
+      "command": "companies list",
+      "purpose": "Local company profiles"
+    },
+    {
+      "command": "companies show",
+      "purpose": "Local company profiles"
+    },
+    {
+      "command": "assess",
+      "purpose": "Local readiness assessments"
+    },
+    {
+      "command": "assessments schema",
+      "purpose": "Local readiness assessments"
+    },
+    {
+      "command": "assessments save",
+      "purpose": "Local readiness assessments"
+    },
+    {
+      "command": "assessments list",
+      "purpose": "Local readiness assessments"
+    },
+    {
+      "command": "assessments show",
+      "purpose": "Local readiness assessments"
+    },
+    {
+      "command": "actions set",
+      "purpose": "Local readiness assessments"
+    },
+    {
+      "command": "arena categories",
+      "purpose": "Public ranking data from ultrametric.ai"
+    },
+    {
+      "command": "arena rankings",
+      "purpose": "Public ranking data from ultrametric.ai"
+    },
+    {
+      "command": "arena stories",
+      "purpose": "Public ranking data from ultrametric.ai"
+    },
+    {
+      "command": "arena verdict",
+      "purpose": "Public ranking data from ultrametric.ai"
+    },
+    {
+      "command": "config show",
+      "purpose": "CLI settings"
+    },
+    {
+      "command": "config set",
+      "purpose": "CLI settings"
+    },
+    {
+      "command": "logs show",
+      "purpose": "CLI logs"
+    },
+    {
+      "command": "doctor",
+      "purpose": "CLI diagnostics"
+    }
+  ]
+}

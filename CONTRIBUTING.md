@@ -34,6 +34,8 @@ The CLI reference version comes from the executable and must match the package v
 
 Keep the reviewed source-pin file and prepared source copies outside this repository. In source-based mode, the generator checks source and build fingerprints before exporting contracts. The example verifier uses synthetic data and blocks external requests and context writes.
 
+`api/parity.mdx` is rendered from `contracts/api-parity.json`, which comes from `npm run contract:parity` in the API repository, and `contracts/cli-commands.json`. Run `npm run parity` after updating either file. The check fails when a CLI command is missing from the parity contract or the page is stale.
+
 `contracts/generated.json` records the generated-file hashes. MCP tool schemas remain available for exact tool inputs and outputs. Document consumer access through MCP and CLI. Keep agent skill setup in the CLI install page. Do not generate HTTP API pages or OpenAPI downloads.
 
 ## Site content

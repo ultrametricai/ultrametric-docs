@@ -1,0 +1,60 @@
+---
+title: "API versions and deprecation"
+description: "How Ultrametric versions its HTTP API and MCP tools, and how it announces and removes deprecated interfaces."
+---
+
+The current API version is `2026-12-16`. Versions are dates. The CLI, the MCP tools and the plugin use the same API, so this policy covers all three. The [API changelog](/api/changelog) lists every version and deprecation.
+
+## Read the version
+
+Every API response includes the `Ultrametric-Version` header with the version that served it. This includes error responses and MCP responses. The MCP server also reports the version as its server version when your agent connects, and the HTTP schema document reports it as its version.
+
+```text
+Ultrametric-Version: 2026-12-16
+```
+
+## Pin a version
+
+Send `Ultrametric-Version` with a supported version to pin your requests to it. Without the header, a request uses the current version. A version that is not supported returns HTTP 400 with the error code `UNSUPPORTED_API_VERSION`; `details.supportedVersions` lists the versions you can use. Supported versions are `2026-12-16`.
+
+## Changes within a version
+
+These changes are made without a new version or notice, so clients must accept them:
+
+- new HTTP operations, MCP tools and CLI commands
+- new optional input fields
+- new output fields, which clients ignore when they do not use them
+- new error codes for new failure cases
+
+The response envelope keeps `schemaVersion: 1`.
+
+## Breaking changes
+
+A breaking change removes or renames an operation, tool, command or field, makes an optional input required, or changes a field's type or meaning. Ultrametric makes a breaking change only in one of two ways:
+
+- a new dated version that you select with `Ultrametric-Version`, while the earlier version stays available
+- a new operation or tool next to the existing one, with the existing one deprecated
+
+## Deprecation notice
+
+A deprecated HTTP operation, or an MCP call to a deprecated tool, returns these headers on every response:
+
+| Header | Standard | Value |
+| --- | --- | --- |
+| `Deprecation` | RFC 9745 | The date the deprecation took effect, as `@` and a Unix time |
+| `Sunset` | RFC 8594 | The date after which the interface can be removed |
+| `Link` | RFC 8288 | The changelog entry, with `rel="deprecation"` and `rel="sunset"` |
+
+The HTTP schema document marks the operation as deprecated. The changelog entry is published on the deprecation date and names the replacement.
+
+## Notice period and support window
+
+The sunset date is at least 180 days after the deprecation date. The API refuses to start with a deprecation that gives less notice or has no changelog entry. A deprecated operation, tool or version keeps its behavior until its sunset date. After that date, it can return an error.
+
+A version is deprecated only when a newer version exists, with the same 180-day minimum before its sunset.
+
+## MCP tools
+
+MCP tool names are stable. A tool's input and output change only in the ways listed under [changes within a version](#changes-within-a-version). A breaking change adds a tool with a new name, and the existing tool stays until its sunset date. Tool descriptions do not carry deprecation notices, so that the tool list your agent loads stays small. The notice is in the `Deprecation` and `Sunset` headers on the MCP response to the tool call and in the changelog. The MCP protocol version is negotiated separately by the `MCP-Protocol-Version` header.
+
+The tools that the cap table view and the signing form call are versioned the same way. The [API parity](/api/parity) page lists each view action with its HTTP operation.
