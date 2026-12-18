@@ -55,6 +55,14 @@
         ]
       },
       {
+        "group": "API",
+        "pages": [
+          "api/versioning",
+          "api/changelog",
+          "api/parity"
+        ]
+      },
+      {
         "group": "Help",
         "pages": [
           "troubleshooting"

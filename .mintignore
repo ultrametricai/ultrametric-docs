@@ -5,6 +5,7 @@ scripts/
 package.json
 contracts/generated.json
 contracts/cli-commands.json
+contracts/api-parity.json
 .work/
 .env*
 api-reference/

@@ -1,0 +1,150 @@
+---
+title: "API parity"
+description: "Each user action with its HTTP operation, MCP tool and CLI command."
+---
+
+This table is generated from the API's interface map for version `2026-12-16` and the generated CLI command tree. The API tests fail when an HTTP operation or MCP tool is missing from the map; the docs check fails when a CLI command is missing.
+
+Views are the cards and forms your agent displays: the cap table view, the signing form, the data room, the process step map and the knowledge view. Each view action calls an MCP tool that has an HTTP operation. The plugin connects your agent to the same MCP tools. Request schemas are in the [MCP tools](/mcp/tools) and [CLI commands](/cli/commands) references.
+
+## Account
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| Check the signed-in account, organization and process access. `auth status` reports the saved CLI session; it does not check process access. |  | `GET /status`, `POST /status` | `status` | `ultrametric auth status` |
+
+## Processes
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| List available processes | Process catalog: more processes | `GET /processes` | `list_processes` | `ultrametric process list` |
+| Read a process guide | Process step map | `GET /processes/{id}` | `get_process` | `ultrametric process get` |
+| Display the process catalog or a step map. HTTP and CLI return the same data without the visual view. |  | `GET /processes`, `GET /processes/{id}` | `show_processes` | `ultrametric process list`, `ultrametric process get` |
+| Start or resume a run, or create a company |  | `POST /context/open` | `open_process` | `ultrametric process open`, `ultrametric cap-table create` |
+
+## Saved context
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| Save progress, records and documents |  | `POST /context/save`, `PUT /context/documents/{recordId}/revisions/{revision}/content` | `save_update` | `ultrametric context save`, `ultrametric cap-table holders add` |
+| Read saved companies, records and runs | Company records and data room views | `POST /context/get` | `get_context` | `ultrametric context get`, `ultrametric cap-table holders list` |
+| Display saved records, a company profile or the data room. HTTP and CLI return the same data without the visual view. |  | `POST /context/get` | `show_context` | `ultrametric context get` |
+| Download a saved document file | Data room and cap table views: download | `GET /context/documents/{recordId}/revisions/{revision}/content` | `read_document_file` | None |
+
+## Knowledge
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| Search published research and rankings | Knowledge view | `POST /knowledge/list` | `list_knowledge` | `ultrametric knowledge list` |
+| Read one research item | Knowledge view and process step map: vendor details | `POST /knowledge/get` | `get_knowledge` | `ultrametric knowledge get` |
+| Display arena rankings or one ranked product. HTTP and CLI return the same data without the visual view. |  | `POST /knowledge/list`, `POST /knowledge/get` | `show_knowledge` | `ultrametric knowledge list`, `ultrametric knowledge get` |
+
+## Cap table
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| Read dated ownership, holders, securities, events and rounds | Cap table view: open, previous page, next page | `POST /cap-table/read` | `get_cap_table`, `show_context` | `ultrametric cap-table show` |
+| Export a CSV or Excel summary and save it as a draft document. `export_cap_table` is called by the view, not by the agent. HTTP with `download: true` and `cap-table export --download-only` return the file without saving. | Cap table view: Export CSV, Export Excel | `POST /cap-table/export` | `export_cap_table` | `ultrametric cap-table export` |
+| Validate ledger records before saving |  | `POST /cap-table/preview` | `preview_cap_table_update` | `ultrametric cap-table preview` |
+| Save previewed ledger records |  | `POST /cap-table/preview`, `POST /context/save` | `preview_cap_table_update`, `save_update` | `ultrametric cap-table apply`, `ultrametric cap-table resume` |
+| Import or reconcile an Excel or CSV cap table |  | `POST /cap-table/reconcile` | `reconcile_cap_table` | `ultrametric cap-table import`, `ultrametric cap-table reconcile` |
+| Model a financing round, secondary sale or tender offer |  | `POST /cap-table/model` | `model_cap_table_round` | `ultrametric cap-table round` |
+| Model exit proceeds |  | `POST /cap-table/waterfall` | `model_waterfall` | `ultrametric cap-table waterfall` |
+| Prototype a 409A-style allocation |  | `POST /cap-table/409a-prototype` | `model_409a_prototype` | `ultrametric cap-table 409a` |
+| Report ASC 718 stock compensation expense |  | `POST /cap-table/read` | `get_cap_table` | `ultrametric cap-table expense` |
+| Read the change history of equity and holder records |  | `POST /cap-table/audit` | `get_cap_table_audit` | `ultrametric cap-table audit` |
+| Draft an equity document from a template |  | `POST /cap-table/document` | `create_equity_document` | None |
+| List, add, update and remove directors, or show who approved an event |  | `POST /cap-table/directors` | `board_directors` | `ultrametric cap-table directors list`, `ultrametric cap-table directors add`, `ultrametric cap-table directors update`, `ultrametric cap-table directors remove`, `ultrametric cap-table directors approval` |
+| List advisers and set or end their read-only access |  | `POST /cap-table/advisers` | `adviser_access` | `ultrametric access adviser list`, `ultrametric access adviser set`, `ultrametric access adviser remove` |
+
+## Holders and investors
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| List own securities, read linked documents, accept a grant or request an exercise |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric equity list`, `ultrametric equity documents`, `ultrametric equity accept`, `ultrametric equity request-exercise`, `ultrametric equity resume` |
+| Read company totals, model own exit proceeds, read or export the full cap table |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric equity summary`, `ultrametric equity exit`, `ultrametric equity cap-table`, `ultrametric equity export` |
+| Invite holders, list invitations, decide exercise requests and revoke access |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric equity invite`, `ultrametric equity status`, `ultrametric equity approve`, `ultrametric equity reject`, `ultrametric equity revoke` |
+| Set, list and remove investor information rights |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric investor rights set`, `ultrametric investor rights list`, `ultrametric investor rights remove` |
+
+## Signing
+
+| Action | View control | HTTP | MCP tool | CLI command |
+| --- | --- | --- | --- | --- |
+| Prepare a signing request for a saved PDF |  | `POST /signing/prepare` | `prepare_signing_request` | None |
+| Read signing status and history |  | `POST /signing/get` | `get_signing_requests` | None |
+| Issue or reissue invitations, extend the deadline, void a request or retry its archive |  | `POST /signing/issue`, `POST /signing/reissue`, `POST /signing/extend`, `POST /signing/void`, `POST /signing/finalize` | `update_signing_request` | None |
+| Download a request's PDF or signed archive as the company |  | `POST /signing/download` | None | None |
+| Open the signing form for an invitation | Signing form | `POST /signing/review` | `review_signing_document` | None |
+| Download the invited PDF or the signed archive as a recipient | Signing form: download | `POST /signing/document`, `POST /signing/recipientDownload` | `signing_document` | None |
+| Sign | Signing form: sign | `POST /signing/sign` | `execute_signature` | None |
+| Decline to sign | Signing form: decline | `POST /signing/decline` | `decline_signature` | None |
+| Read a recipient's invitation status or retry the archive as a recipient |  | `POST /signing/recipientStatus`, `POST /signing/recipientFinalize` | None | None |
+
+## Gaps
+
+Every view action and every MCP tool has an HTTP operation. These actions lack an MCP tool or a CLI command.
+
+| Action | Missing |
+| --- | --- |
+| Download a saved document file | CLI command |
+| Draft an equity document from a template | CLI command |
+| Prepare a signing request for a saved PDF | CLI command |
+| Read signing status and history | CLI command |
+| Issue or reissue invitations, extend the deadline, void a request or retry its archive | CLI command |
+| Download a request's PDF or signed archive as the company | MCP tool, CLI command |
+| Open the signing form for an invitation | CLI command |
+| Download the invited PDF or the signed archive as a recipient | CLI command |
+| Sign | CLI command |
+| Decline to sign | CLI command |
+| Read a recipient's invitation status or retry the archive as a recipient | MCP tool, CLI command |
+
+## HTTP operations that are not user actions
+
+| HTTP | Purpose |
+| --- | --- |
+| `GET /auth/workspace` | Workspace selection during CLI sign-in |
+| `POST /analytics/install` | CLI skill setup report from `init` |
+| `POST /analytics/app-events` | View product events |
+| `POST /views/vendor-selector` | Conversation snapshot validation |
+| `POST /views/process-list` | Conversation snapshot validation |
+| `POST /webhooks/workos/profile` | WorkOS profile webhook |
+| `GET /internal/status` | Staff status dashboard |
+| `POST /trials/create` | Staff supervised trials |
+| `POST /trials/record` | Staff supervised trials |
+| `POST /trials/review` | Staff supervised trials |
+| `POST /trials/get` | Staff supervised trials |
+| `POST /trials/list` | Staff supervised trials |
+
+## CLI commands without a service operation
+
+These commands run locally or read public ranking data from ultrametric.ai.
+
+| CLI command | Purpose |
+| --- | --- |
+| `ultrametric auth login` | Sign in through WorkOS |
+| `ultrametric auth complete` | Finish a pending sign-in |
+| `ultrametric auth logout` | Remove the saved session |
+| `ultrametric init` | Install the agent skill |
+| `ultrametric context schema` | Print an input schema from the HTTP contract |
+| `ultrametric cap-table schema` | Print an input schema from the HTTP contract |
+| `ultrametric cap-table example` | Print a fictional ledger record |
+| `ultrametric understand` | Local project guidance |
+| `ultrametric companies schema` | Local company profiles |
+| `ultrametric companies validate` | Local company profiles |
+| `ultrametric companies save` | Local company profiles |
+| `ultrametric companies list` | Local company profiles |
+| `ultrametric companies show` | Local company profiles |
+| `ultrametric assess` | Local readiness assessments |
+| `ultrametric assessments schema` | Local readiness assessments |
+| `ultrametric assessments save` | Local readiness assessments |
+| `ultrametric assessments list` | Local readiness assessments |
+| `ultrametric assessments show` | Local readiness assessments |
+| `ultrametric actions set` | Local readiness assessments |
+| `ultrametric arena categories` | Public ranking data from ultrametric.ai |
+| `ultrametric arena rankings` | Public ranking data from ultrametric.ai |
+| `ultrametric arena stories` | Public ranking data from ultrametric.ai |
+| `ultrametric arena verdict` | Public ranking data from ultrametric.ai |
+| `ultrametric config show` | CLI settings |
+| `ultrametric config set` | CLI settings |
+| `ultrametric logs show` | CLI logs |
+| `ultrametric doctor` | CLI diagnostics |
