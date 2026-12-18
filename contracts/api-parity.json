@@ -132,7 +132,8 @@
       ],
       "cli": [
         "context get",
-        "cap-table holders list"
+        "cap-table holders list",
+        "cap-table document list"
       ]
     },
     {
@@ -165,7 +166,9 @@
       "mcp": [
         "read_document_file"
       ],
-      "cli": []
+      "cli": [
+        "cap-table document download"
+      ]
     },
     {
       "area": "Knowledge",
@@ -406,7 +409,10 @@
       "mcp": [
         "create_equity_document"
       ],
-      "cli": []
+      "cli": [
+        "cap-table document templates",
+        "cap-table document create"
+      ]
     },
     {
       "area": "Cap table",
@@ -524,6 +530,82 @@
       ]
     },
     {
+      "area": "Holders and investors",
+      "action": "Save, share, revoke and list data rooms of company documents",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/equity/stakeholder"
+        }
+      ],
+      "mcp": [
+        "stakeholder_equity"
+      ],
+      "cli": [
+        "data-room list",
+        "data-room set",
+        "data-room share",
+        "data-room revoke"
+      ],
+      "note": "Actions `room_set`, `room_share`, `room_revoke` and `rooms`."
+    },
+    {
+      "area": "Holders and investors",
+      "action": "Read a data room shared with the signed-in email and download its documents",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/equity/stakeholder"
+        }
+      ],
+      "mcp": [
+        "stakeholder_equity"
+      ],
+      "cli": [
+        "data-room shared",
+        "data-room open",
+        "data-room download"
+      ],
+      "note": "Action `room`."
+    },
+    {
+      "area": "Cap table",
+      "action": "Propose ledger records as counsel",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/preview"
+        }
+      ],
+      "mcp": [
+        "preview_cap_table_update"
+      ],
+      "cli": [
+        "cap-table preview"
+      ],
+      "note": "`propose: true`, for an Adviser with counsel access. CLI: `cap-table preview --propose`."
+    },
+    {
+      "area": "Cap table",
+      "action": "Give counsel access and approve or reject counsel proposals",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/cap-table/advisers"
+        }
+      ],
+      "mcp": [
+        "adviser_access"
+      ],
+      "cli": [
+        "access adviser set",
+        "access counsel proposals",
+        "access counsel approve",
+        "access counsel reject"
+      ],
+      "note": "`set` with `counsel`, and actions `proposals`, `approve` and `reject`. CLI: `access adviser set --counsel`."
+    },
+    {
       "area": "Signing",
       "action": "Prepare a signing request for a saved PDF",
       "http": [
@@ -535,7 +617,9 @@
       "mcp": [
         "prepare_signing_request"
       ],
-      "cli": []
+      "cli": [
+        "signing prepare"
+      ]
     },
     {
       "area": "Signing",
@@ -549,7 +633,9 @@
       "mcp": [
         "get_signing_requests"
       ],
-      "cli": []
+      "cli": [
+        "signing list"
+      ]
     },
     {
       "area": "Signing",
@@ -579,7 +665,13 @@
       "mcp": [
         "update_signing_request"
       ],
-      "cli": []
+      "cli": [
+        "signing issue",
+        "signing reissue",
+        "signing extend",
+        "signing void",
+        "signing finalize"
+      ]
     },
     {
       "area": "Signing",
@@ -591,7 +683,9 @@
         }
       ],
       "mcp": [],
-      "cli": []
+      "cli": [
+        "signing download"
+      ]
     },
     {
       "area": "Signing",
@@ -606,7 +700,9 @@
       "mcp": [
         "review_signing_document"
       ],
-      "cli": []
+      "cli": [
+        "signing review"
+      ]
     },
     {
       "area": "Signing",
@@ -625,7 +721,10 @@
       "mcp": [
         "signing_document"
       ],
-      "cli": []
+      "cli": [
+        "signing document",
+        "signing archive"
+      ]
     },
     {
       "area": "Signing",
@@ -640,7 +739,10 @@
       "mcp": [
         "execute_signature"
       ],
-      "cli": []
+      "cli": [
+        "signing sign"
+      ],
+      "note": "The CLI signs only in an interactive terminal, as the signed-in recipient."
     },
     {
       "area": "Signing",
@@ -655,7 +757,9 @@
       "mcp": [
         "decline_signature"
       ],
-      "cli": []
+      "cli": [
+        "signing decline"
+      ]
     },
     {
       "area": "Signing",
@@ -671,7 +775,10 @@
         }
       ],
       "mcp": [],
-      "cli": []
+      "cli": [
+        "signing status"
+      ],
+      "note": "CLI: `signing status --retry-archive` retries the archive."
     }
   ],
   "serviceEndpoints": [
