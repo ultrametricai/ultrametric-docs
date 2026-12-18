@@ -35,7 +35,7 @@ These tools are added to the [general MCP tools](/mcp/tools) in every organizati
 | Tool | Purpose | Saves | Example request |
 | --- | --- | --- | --- |
 | `prepare_signing_request` | Prepare recipient signatures for an exact saved PDF revision. Does not send, sign, record funding or issue shares. | Yes | "Prepare the board consent for signature by the directors, due in 14 days." |
-| `update_signing_request` | `issue` the invitations, `reissue` one recipient's invitation, `extend` the deadline, `void` the request, or `finalize` to retry its archive; for a completed SAFE made with `yc-post-money-safe`, `finalize` returns the SAFE to record. Sends no email. | Yes | "Issue the invitations for that request." |
+| `update_signing_request` | `issue` the invitations, `reissue` one recipient's invitation, `extend` the deadline, `void` the request, or `finalize` to retry its archive (before every recipient has signed, it changes nothing and returns a warning naming the outstanding roles); for a completed SAFE made with `yc-post-money-safe`, `finalize` returns the SAFE to record. Sends no email. | Yes | "Issue the invitations for that request." |
 | `get_signing_requests` | Read signing status and history for one request or the company. | No | "Who has not signed the board consent yet?" |
 | `review_signing_document` | For a recipient: open the signing form for an invitation, with the document hash and consent disclosure. Does not sign. | No | "Open this signing invitation." |
 | `signing_document` | For a recipient: download the invited PDF or the signed archive in the signing form. Called by the form. | No | Use the download control in the signing form. |
