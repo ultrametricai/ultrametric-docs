@@ -99,7 +99,7 @@ The ledger change history shows the owner or admin who approved as the person wh
 
 - Recipients sign in to Ultrametric and read rooms through their agent. There are no anonymous links, no web portal and no email invitations.
 - Recipients can download the files in a room. Ultrametric does not watermark files, restrict printing, or offer view-only documents.
-- File downloads, including downloads from a room, need document files to be enabled for the downloading person's Ultrametric account. Without it, the room still lists its documents and cap table view, and a download returns `DATA_ROOM_DISABLED`.
+- Any recipient with an active grant can download the room's files. Downloads need no separate setting on the recipient's account. A revoked or expired grant returns `DATA_ROOM_NOT_SHARED`.
 - A room shares each document's current revision. A later revision, such as a signed copy, replaces the earlier one in the room.
 - Investors and counsel cannot upload documents into a room, add comments or ask questions in it.
 - Counsel cannot save ledger records, approve their own proposals, change holders, the board, information rights or adviser access, or administer signing. Every ledger change from counsel needs approval by an owner or admin.
