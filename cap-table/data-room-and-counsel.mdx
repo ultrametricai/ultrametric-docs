@@ -1,0 +1,107 @@
+---
+title: "Data rooms and counsel"
+description: "Share cap table views and equity documents with named investors and counsel, and let counsel draft documents and propose ledger changes for approval."
+---
+
+An owner or admin can share a data room with named investors and outside counsel, and can give counsel a working role in the cap table. Both work through your agent over the [MCP connection](/mcp/connect). Every share, revocation, room opening, document download and counsel proposal is recorded in the cap table's access trail.
+
+## Data rooms
+
+A data room is a named set of documents saved in one company, such as generated board consents and option grant documents, signed SAFEs, signed archives and saved cap table exports. Each document must be a protected company document with an attached file. A room holds up to 25 documents.
+
+```text
+Create a data room called "Seed diligence" with the signed SAFEs and the board consents from 2025.
+```
+
+The agent calls `stakeholder_equity` with `action: "room_set"`, a `name` and the `documentIds`. Saving the room again with its `roomId` records a new revision of the room with the new document list.
+
+### Share a room
+
+Access is given per person, by email address, for one room. Each grant names the person's role (`investor` or `counsel`) and the cap table view they get with the documents:
+
+| View (`level`) | What the person reads |
+| --- | --- |
+| Not set | The room's documents only |
+| `summary` | Also: fully diluted and issued shares in total and by class, the option pool, and priced rounds. No holder names or holdings. |
+| `full` | Also: the full cap table with all holders on any date, read-only. |
+
+```text
+Share the seed diligence room with counsel@example.com as counsel with the full cap table until 31 March, and with partner@example.com as an investor with the summary view.
+```
+
+The agent calls `stakeholder_equity` with `action: "room_share"`, the `roomId`, `email`, `role`, an optional `level`, an optional `until` date (the last day of access) and, for an investor who is already a holder, an optional `holderId`. Sharing the same room with the same email again replaces the earlier grant.
+
+Ultrametric sends no email. The result includes an instruction for you to send to the person: sign in to Ultrametric with that email address and ask their agent to open the data room. The person does not need to be a member of your organization.
+
+### Read a shared room
+
+The person signs in with a verified email that matches the grant and asks their agent:
+
+```text
+Show me the data rooms shared with me.
+```
+
+`stakeholder_equity` with `action: "room"` lists the rooms shared with that email. With the `companyId` and `roomId`, it returns the room's documents at their current revision and the cap table view the grant allows. For the full view, a later page takes `after` with the `ledgerRevision` from the first page. With a `documentId` and its current `documentRevision`, it returns the file and its SHA-256 digest. A person reads only the rooms shared with their email, and only the documents in those rooms.
+
+### Revoke access and expiry
+
+```text
+Remove partner@example.com from the seed diligence room.
+```
+
+`action: "room_revoke"` with the `roomId` and `email` ends the grant now, with an optional reason. A grant with an `until` date ends after that day. After revocation or expiry, the person's requests return `DATA_ROOM_NOT_SHARED` with the date access ended.
+
+`action: "rooms"` lists the company's rooms, their documents, each grant with its status (`active`, `expired` or `revoked`) and the latest access events. Owners, admins and advisers can list rooms; only owners and admins can change them. Members and Viewers can neither list nor read the company's rooms.
+
+### Access trail
+
+Each of these adds a dated entry with the person's account and email: saving a room, sharing, revoking, opening a room and downloading a document. A document download by an adviser through the protected download link also adds an entry, and if the entry cannot be recorded the file is not returned. Ask:
+
+```text
+Who opened or downloaded documents from the seed diligence room this month?
+```
+
+`get_cap_table_audit` returns these entries as `access`, alongside the ledger change history. `stakeholder_equity` `rooms` returns the latest 100 entries for a room.
+
+## Counsel
+
+Outside counsel gets the [Adviser role](/cap-table/overview#advisers) in your organization. An owner or admin then turns on counsel access for that adviser:
+
+```text
+Give counsel@example.com counsel access to our cap table.
+```
+
+The agent calls `adviser_access` with `action: "set"`, the adviser's email and `counsel: true`. `counsel: false`, or ending the adviser's access, turns it off. An adviser end date also ends counsel access.
+
+With counsel access, an adviser can do two things in addition to everything an adviser reads.
+
+### Prepare documents
+
+Counsel can generate draft equity documents from the [open templates](/cap-table/documents#templates) with `create_equity_document`. The PDF is saved in the company as a protected draft with the purpose "Equity document draft prepared by counsel" and counsel's account as the author. It does not change the ledger. The owner or admin reads the draft like any other saved document, and can add it to a data room.
+
+### Propose ledger changes
+
+Counsel can propose up to ten ledger records or corrections, such as an option grant, a stock issuance or a correction to a SAFE. `preview_cap_table_update` with `propose: true` validates the records against the current ledger, shows ownership before and after, and records them as a pending proposal. A proposal does not save anything to the ledger.
+
+```text
+Propose the 250,000-share option grant to Bo Chen from the March board consent.
+```
+
+An owner or admin reviews proposals with `adviser_access`:
+
+- `action: "proposals"` with the `companyId` lists each proposal with its records, the proposer, the ledger revision it was previewed against and its status (`pending`, `approved` or `rejected`).
+- `action: "approve"` with the `proposalId`, and the `runId` and `updateKey` of an open cap table run, saves the records through the same path as a normal save. If the ledger changed after the proposal, the save returns `CAP_TABLE_CHANGED` and counsel proposes again.
+- `action: "reject"` with the `proposalId` and a `reason` records the decision and saves nothing.
+
+The ledger change history shows the owner or admin who approved as the person who recorded the change, and the proposal ID as its source. The access trail shows who proposed and who approved, with the times.
+
+## What is and is not possible
+
+- Recipients sign in to Ultrametric and read rooms through their agent. There are no anonymous links, no web portal and no email invitations.
+- Recipients can download the files in a room. Ultrametric does not watermark files, restrict printing, or offer view-only documents.
+- Any recipient with an active grant can download the room's files. Downloads need no separate setting on the recipient's account.
+- A room shares each document's current revision. A later revision, such as a signed copy, replaces the earlier one in the room.
+- Investors and counsel cannot upload documents into a room, add comments or ask questions in it.
+- Counsel cannot save ledger records, approve their own proposals, change holders, the board, information rights or adviser access, or administer signing. Every ledger change from counsel needs approval by an owner or admin.
+- Counsel works inside the client company's organization. Ultrametric has no separate law firm workspace that spans several client companies.
+- The `ultrametric` CLI covers the same actions from version 0.5.17: `data-room` for rooms, and `access counsel` and `access adviser set --counsel` for counsel. See the [CLI commands](/cli/commands).

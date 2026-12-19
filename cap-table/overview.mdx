@@ -20,7 +20,7 @@ The cap table feature is on for every Ultrametric organization. Your role in the
 | Action | Permissions | Roles that have them |
 | --- | --- | --- |
 | Read, preview, model, compare an export's stock or view change history | `context:read` and `context:protected:read` | Owner, Admin and Adviser |
-| Save ledger records, export, or generate equity documents | The read permissions, plus `context:write` and `context:protected:write` | Owner and Admin |
+| Save ledger records, export, or generate equity documents | The read permissions, plus `context:write` and `context:protected:write` | Owner and Admin. An adviser with [counsel access](/cap-table/data-room-and-counsel#counsel) can generate draft equity documents and propose ledger records for an owner or admin to approve. |
 
 Members and Viewers do not have the protected permissions, so these requests return `FORBIDDEN` with a message that an Owner or Admin role is needed. They can still see their own equity, as described below. See [cap table access is denied](/troubleshooting#cap-table-access-is-denied).
 
@@ -28,7 +28,7 @@ Each organization sees only its own companies. A request for another organizatio
 
 ### Advisers
 
-Give accountants, lawyers and auditors the Adviser role in your organization. An adviser reads everything an owner or admin reads: the cap table on any date, its change history, valuations and 409A checks, ASC 718 expense (`ultrametric cap-table expense`), models, reconciliations, approvals, the board and documents. An adviser cannot change anything. Saves, equity documents, holder links, board changes and signing administration return `FORBIDDEN` with a message that advisers have read-only access, and an adviser's agent is not offered the tools that change records. To export, an adviser runs `ultrametric cap-table export --download-only`, which writes the file without saving a document.
+Give accountants, lawyers and auditors the Adviser role in your organization. An adviser reads everything an owner or admin reads: the cap table on any date, its change history, valuations and 409A checks, ASC 718 expense (`ultrametric cap-table expense`), models, reconciliations, approvals, the board and documents. An adviser cannot change anything unless an owner or admin gives them [counsel access](/cap-table/data-room-and-counsel#counsel), which lets them draft equity documents and propose ledger changes that an owner or admin approves. Saves, equity documents, holder links, board changes and signing administration return `FORBIDDEN` with a message that advisers have read-only access, and an adviser's agent is not offered the tools that change records. To export, an adviser runs `ultrametric cap-table export --download-only`, which writes the file without saving a document.
 
 An owner or admin can set an adviser's last day of access, for example the end of an audit:
 
@@ -53,6 +53,8 @@ A board written consent without a meeting needs every director to sign. Ultramet
 ### Employees and investors
 
 A holder can see their own equity whether or not they belong to the company's organization: employees who are Members or Viewers use the same link as outside investors. An owner or admin links the holder to an email address. No email is sent. The holder then signs in to Ultrametric with that verified email and asks their agent to list their equity, or runs `ultrametric equity list`. The first account to use the link claims it, and the company can revoke it.
+
+To share documents and a cap table view with a prospective investor or counsel for diligence, use a [data room](/cap-table/data-room-and-counsel#data-rooms).
 
 Holders see their own securities, with vesting, exercise prices and dates, SAFE and note terms, preferred class terms, and the documents linked to them. Other holders, company totals and ownership percentages are not shown. For a Member or Viewer, `ultrametric cap-table show` shows this view instead of the full cap table.
 
@@ -85,6 +87,7 @@ For now the holder view is read-only: accepting grants and requesting exercises 
 | Model priced rounds, secondaries, tender offers, exit waterfalls and a 409A-style allocation | [Model rounds, exits and common stock value](/cap-table/modelling) |
 | Read past views, correct entries and check for problems | [History, corrections and integrity checks](/cap-table/history) |
 | Generate RSU awards, consents and other equity documents from the ledger | [Equity documents](/cap-table/documents) |
+| Share documents and cap table views with investors and counsel, and work with counsel on documents and ledger changes | [Data rooms and counsel](/cap-table/data-room-and-counsel) |
 | Look up a tool or command | [Cap table tools and commands](/cap-table/tools) |
 | Understand limits and data handling | [Cap table limits and data handling](/cap-table/limits) |
 

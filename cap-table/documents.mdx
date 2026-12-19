@@ -3,7 +3,7 @@ title: "Equity documents"
 description: "Generate equity documents from ledger records, then download them for review and signature."
 ---
 
-Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is in [preview](#signing-in-ultrametric-preview) for Ultrametric staff organizations only.
+Ultrametric can fill an open document template with data from the ledger and save the result as a protected draft PDF in the company. You download the PDF, have it reviewed, and sign it outside Ultrametric. Signing within Ultrametric is a [preview](#signing-in-ultrametric-preview) limited to allowlisted organizations, currently Ultrametric staff organizations.
 
 ```text
 Draft the RSU award notice for Bo Chen's grant from yesterday.
@@ -24,6 +24,8 @@ The templates are in the public [`open-documents/templates`](https://github.com/
 | `us-de-stockholder-consent` | Stockholder consent for plan approval and reserve increase |
 | `us-de-stock-certificate` | Stock certificate |
 | `us-de-uncertificated-share-notice` | Notice of issuance of uncertificated shares |
+| `yc-post-money-safe` | Y Combinator's post-money SAFE, filled for one SAFE. See [SAFE issuance](#safe-issuance) |
+| `cooley-series-seed-note` | Cooley's Series Seed Notes convertible promissory note, filled for one note. See [Convertible note issuance](#convertible-note-issuance) |
 
 The RSU award and the consents name your company's plan and work with any publisher's plan. Confirm that the plan permits RSUs before you use the RSU award.
 
@@ -33,12 +35,65 @@ Ultrametric has no template where a standard form is already in use. Use these i
 
 | Document | Form to use |
 | --- | --- |
-| SAFE | [Y Combinator's SAFE](https://www.ycombinator.com/documents), unmodified except for the blanks and brackets |
+| Pre-money SAFE | Counsel's reviewed form. Y Combinator no longer publishes its pre-money SAFE, and its archived copies state no license |
 | Section 83(b) election | [IRS Form 15620](https://www.irs.gov/pub/irs-pdf/f15620.pdf) |
 | Equity incentive plan and option grant | [Orrick Stock Plan Toolkit](https://www.orrick.com/en/tech-studio/forms/Stock-Plan-Toolkit) |
 | Restricted stock purchase agreement | [Cooley GO incorporation package](https://www.cooleygo.com/documents/incorporation-package-delaware/) or [Orrick Incorporation Toolkit](https://www.orrick.com/en/tech-studio/forms/Incorporation-Toolkit) |
 
-Each publisher's own terms apply. You still record these instruments in the [cap table](/cap-table/get-started).
+Each publisher's own terms apply. You still record these instruments in the [cap table](/cap-table/get-started). A note or SAFE signed through Ultrametric from an uploaded PDF links to its signing request when you record it.
+
+## SAFE issuance
+
+The `yc-post-money-safe` template fills one of Y Combinator's US post-money SAFE forms from a SAFE record. The SAFE's terms select the form:
+
+| SAFE terms | Form |
+| --- | --- |
+| Valuation cap only | [Post-Money Safe - Valuation Cap Only](https://www.ycombinator.com/documents), Version 1.2 |
+| Discount only | [Post-Money Safe - Discount Only](https://www.ycombinator.com/documents), Version 1.2 |
+| Valuation cap and discount | [Post-Money Safe - Valuation Cap and Discount](https://web.archive.org/web/20191216135830/https://www.ycombinator.com/docs/Postmoney%20Safe%20-%20Valuation%20Cap%20and%20Discount%20-%20v1.0.docx), Version 1.0 |
+| MFN, no cap and no discount | [Post-Money Safe - MFN Only](https://www.ycombinator.com/documents), Version 1.3 |
+
+Y Combinator published the Valuation Cap and Discount form in 2018 under the same Creative Commons license and no longer lists it. Ultrametric fills YC's Version 1.0 file from the Internet Archive copy of its ycombinator.com address. It does not carry the later changes to the other forms. Review it with counsel, and tell the investor which form you use. The cap table records a SAFE on this form as a custom SAFE whose sale terms follow the form: on a sale, the investor gets the greater of the purchase amount and its shares at the post-money valuation cap.
+
+Ultrametric fills only the blanks and bracketed terms: the company name, state of incorporation, investor name, purchase amount, date, valuation cap and discount rate, governing law, and the signature page. Every other word of the form is unchanged, and the PDF keeps YC's copyright and Creative Commons notice. Amounts are in US dollars. A pre-money SAFE, or MFN with a cap or a discount, returns `STANDARD_FORM`: use counsel's form and upload the reviewed PDF. The ledger records a pre-money SAFE and round modelling converts it.
+
+```text
+Issue a $250,000 SAFE to Ada Investor at a $10M post-money cap. I sign as CEO.
+```
+
+1. **Create.** Save the investor as a person or entity first if the company does not have them. The agent calls `create_equity_document` with `template: "yc-post-money-safe"`, the unsaved SAFE record and the company signatory's name and title. The company and investor names come from the ledger. The state of incorporation defaults to the company's US state, and governing law to the state of incorporation. Notice addresses and emails are optional. The result is a protected draft PDF and the two signing recipients: the company signatory and the investor. Nothing is recorded on the cap table yet.
+2. **Send.** In an allowlisted organization, the agent prepares the signing request with both recipients and their emails, a deadline and a contact email, then issues it. Ultrametric sends no email: you give each invitation to its recipient.
+3. **Sign.** The company signatory and the investor each review and sign in the signing form, as in [signing in Ultrametric](#signing-in-ultrametric-preview).
+4. **Record.** When both have signed, `update_signing_request` with `action: "finalize"` (or `get_signing_requests` for the request) returns `proposedRecords`: the SAFE with its terms, the ledger terms of the YC form it uses, the signing request, the signed copy of the document and the signature date. The agent shows them and previews them with `preview_cap_table_update`; it saves them only after you confirm. Recipients never receive the proposal.
+
+After saving, the cap table shows the SAFE with its signing evidence, and [round modelling](/cap-table/modelling) converts it on its recorded terms. Signing does not record payment: record the funding date when the money arrives.
+
+In an organization without signing, follow step 1, download the PDF, sign it outside Ultrametric, and record the SAFE with its terms.
+
+## Convertible note issuance
+
+The `cooley-series-seed-note` template fills Cooley's [Series Seed Notes Convertible Promissory Note](https://github.com/CooleyLLP/seriesseed/tree/master/notes), Version 1.03, published under CC0 1.0, from a note record. The form is for a Delaware corporation and states amounts in US dollars.
+
+The note record supplies the principal, the date of the note, the interest rate, simple or annual compounding, the maturity date, the valuation cap and the discount. The form computes interest on the actual days over a 365-day year, so a note recorded with another day count is refused. You supply the note series name, the minimum proceeds of a Qualified Financing and the company signatory, who signs as Chief Executive Officer. Optional terms:
+
+| Term | Default |
+| --- | --- |
+| Maximum principal of the note series | Not stated |
+| Valuation for conversion at maturity | The note's cap; required for a note without a cap |
+| Who elects conversion at maturity: the majority holders, the holder, or automatic | Majority holders |
+| The holder may convert at the cap on a change of control | Yes for a capped note |
+| Repayment premium on a change of control | None |
+| Most favored nation (Section 1.4) | Not included |
+
+Ultrametric selects among the form's bracketed alternatives as follows. The note converts in a Qualified Financing while it is outstanding, at the lower of the discounted round price and the cap divided by the fully diluted shares immediately before the financing, including the option pool and its increase and excluding notes and SAFEs. [Round modelling](/cap-table/modelling) converts a note on the same basis. The majority holders may treat a smaller financing as a Qualified Financing. At maturity the note converts into common stock, so the form's Exhibit A is omitted. The company option to issue a separate series at the conversion price is omitted. Every other word of the form is unchanged.
+
+```text
+Issue a $100,000 convertible note to Ada Investor at 6% interest, maturing in two years, with an $8M cap and a 20% discount. The qualified financing threshold is $1M. I sign as CEO.
+```
+
+Create, send, sign and record the note as in [SAFE issuance](#safe-issuance). The recipients are the company signatory and the holder. When both have signed, `finalize` returns the note to record with its signing evidence. The note keeps the Date of Note as its issue date, because interest accrues from it.
+
+Section 2.6 of the form lets the company stop interest on a date up to 10 days before the financing agreement is signed. Round modelling accrues interest to the round date, so record the reviewed conversion event with the shares the note actually converts into.
 
 ## Download and sign
 
@@ -48,15 +103,15 @@ After signing, ask the agent to record the approval on the ledger event: its kin
 
 ## Signing in Ultrametric (preview)
 
-Signing in Ultrametric is in preview for Ultrametric staff organizations. In every other organization the agent is not offered the signing tools, and `create_equity_document` says to sign outside Ultrametric as described above.
+Signing in Ultrametric is a preview limited to allowlisted organizations, currently Ultrametric staff organizations. Only their Owners and Admins can send documents for signature. In every other organization the agent is not offered the signing tools, and `create_equity_document` says to sign outside Ultrametric as described above.
 
-In a staff organization, an Owner or Admin signs a document in these steps:
+In an allowlisted organization, an Owner or Admin signs a document in these steps:
 
 1. **Prepare.** The agent calls `prepare_signing_request` with the exact saved PDF revision and its SHA-256, a title, the document type, a deadline within 90 days, a contact email, and up to 20 recipients with a name, email and role. A board consent defaults to the directors in office on its consent date. Preparing does not send, sign, record funding or issue shares.
 2. **Issue.** `update_signing_request` with `action: "issue"` creates one private invitation for each recipient. Ultrametric sends no email.
-3. **Deliver.** The admin gives each invitation to its named recipient. `reissue` replaces one recipient's invitation, `extend` moves the deadline, and `void` cancels the request.
+3. **Deliver.** The admin gives each invitation to its named recipient. An invitation expires at the request's deadline. `reissue` replaces one recipient's invitation, `extend` moves the deadline and returns new invitations for the recipients who have not signed, and `void` cancels the request.
 4. **Review and sign.** The recipient signs in to Ultrametric with the invited email, which must be verified, and gives the invitation to their agent. `review_signing_document` opens a signing form with the document hash and the consent disclosure. The recipient downloads and reads the PDF, then signs with a typed name or declines with a reason in the form. The agent cannot sign or decline for a person.
-5. **Archive.** When every recipient has signed, Ultrametric saves the signed archive as the next revision of the document. `get_signing_requests` shows each request's status and history.
+5. **Archive.** When every recipient has signed, Ultrametric saves the signed archive as the next revision of the document. `get_signing_requests` shows each request's status and history. For a document made with `yc-post-money-safe`, `finalize` also returns the SAFE to record; see [SAFE issuance](#safe-issuance).
 
 ### Verify a signed archive
 
