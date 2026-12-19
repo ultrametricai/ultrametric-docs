@@ -977,6 +977,12 @@
                 "description": "Require this ledger revision.",
                 "required": false,
                 "choices": null
+              },
+              {
+                "flags": "--propose",
+                "description": "As counsel: record the previewed records as a proposal for an Owner or Admin to approve. Saves no ledger records.",
+                "required": false,
+                "choices": null
               }
             ],
             "commands": []
@@ -1810,6 +1816,148 @@
                 "commands": []
               }
             ]
+          },
+          {
+            "name": "document",
+            "description": "Draft equity documents from templates, and list or download company documents.",
+            "usage": "[options] [command]",
+            "options": [],
+            "commands": [
+              {
+                "name": "templates",
+                "description": "List document templates, or show one template's fields.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--template <id>",
+                    "description": "Template ID.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "create",
+                "description": "Fill a template and save it as a protected draft PDF.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--template <id>",
+                    "description": "Template ID from cap-table document templates.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--event <uuid>",
+                    "description": "Ledger event the document records; repeat for more.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--records <file>",
+                    "description": "Proposed records the document records, as for cap-table preview; use - for stdin.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--values <file>",
+                    "description": "JSON object of template field values.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--set <field=value>",
+                    "description": "One template field value; repeat for more. Overrides --values.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--ledger-revision <sha>",
+                    "description": "Ledger revision to fill from (defaults to the current one).",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--update-key <uuid>",
+                    "description": "Update key to repeat an uncertain create.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "-y, --yes",
+                    "description": "Save without the interactive confirmation.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "list",
+                "description": "List company documents with their files.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--section <section>",
+                    "description": "Only this data room section, such as ownership or company.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--after <cursor>",
+                    "description": "Next page cursor from a previous result.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--limit <number>",
+                    "description": "Documents per page, at most 25.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "download",
+                "description": "Download a document file to a new private file.",
+                "usage": "[options] <documentId>",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Hosted company ID from cap-table create or context get.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--revision <number>",
+                    "description": "Document revision (defaults to the current one).",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--out <file>",
+                    "description": "New file path (defaults to the document file name). Existing files are not replaced.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              }
+            ]
           }
         ]
       },
@@ -1867,6 +2015,18 @@
                     ]
                   },
                   {
+                    "flags": "--counsel",
+                    "description": "Let this adviser propose ledger records and draft documents for approval.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--no-counsel",
+                    "description": "End counsel access; read-only access continues.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
                     "flags": "--yes",
                     "description": "Skip the confirmation prompt.",
                     "required": false,
@@ -1883,6 +2043,80 @@
                   {
                     "flags": "--user <email|id>",
                     "description": "Adviser email or WorkOS user ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              }
+            ]
+          },
+          {
+            "name": "counsel",
+            "description": "Review ledger records that counsel proposes. Needs an Owner or Admin role.",
+            "usage": "[options] [command]",
+            "options": [],
+            "commands": [
+              {
+                "name": "proposals",
+                "description": "List pending and recent decided counsel proposals.",
+                "usage": "[options]",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Company ID.",
+                    "required": true,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "approve",
+                "description": "Approve a proposal and save its records to the ledger.",
+                "usage": "[options] <proposalId>",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Company ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--update-key <uuid>",
+                    "description": "Update key to repeat an uncertain approval.",
+                    "required": false,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--yes",
+                    "description": "Skip the confirmation prompt.",
+                    "required": false,
+                    "choices": null
+                  }
+                ],
+                "commands": []
+              },
+              {
+                "name": "reject",
+                "description": "Reject a proposal with a reason. Saves nothing to the ledger.",
+                "usage": "[options] <proposalId>",
+                "options": [
+                  {
+                    "flags": "--company <uuid>",
+                    "description": "Company ID.",
+                    "required": true,
+                    "choices": null
+                  },
+                  {
+                    "flags": "--reason <text>",
+                    "description": "Reason counsel sees, up to 1000 characters.",
                     "required": true,
                     "choices": null
                   },
@@ -2473,6 +2707,688 @@
                 "commands": []
               }
             ]
+          }
+        ]
+      },
+      {
+        "name": "data-room",
+        "description": "Share company documents, and optionally the cap table, with investors and counsel.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "list",
+            "description": "List the company's data rooms, their documents, grants and access log.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--room <uuid>",
+                "description": "Only this room.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "set",
+            "description": "Create a data room, or replace the documents of one.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--name <name>",
+                "description": "Room name.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--document <uuid>",
+                "description": "Protected document with a file; repeat for more (at most 25).",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--room <uuid>",
+                "description": "Room to revise. Without it, a new room is created.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "share",
+            "description": "Share a room with an email. Sends no email.",
+            "usage": "[options] <roomId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--email <email>",
+                "description": "Email the recipient verifies at sign-in.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--role <role>",
+                "description": "Recipient role.",
+                "required": true,
+                "choices": [
+                  "investor",
+                  "counsel"
+                ]
+              },
+              {
+                "flags": "--holder <uuid>",
+                "description": "Investor's holder ID, for their own ownership in a summary view.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--cap-table <level>",
+                "description": "Also share the cap table (default: documents only).",
+                "required": false,
+                "choices": [
+                  "summary",
+                  "full"
+                ]
+              },
+              {
+                "flags": "--until <date>",
+                "description": "Last day of access.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "revoke",
+            "description": "End an email's access to a room.",
+            "usage": "[options] <roomId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--email <email>",
+                "description": "Email the room is shared with.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--reason <text>",
+                "description": "Reason recorded in the access log.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "shared",
+            "description": "List the data rooms shared with your verified email.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Only this company.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "open",
+            "description": "Read a room shared with you: its documents and any shared cap table.",
+            "usage": "[options] <roomId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--as-of <date>",
+                "description": "Cap table date as YYYY-MM-DD (defaults to today).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--collection <name>",
+                "description": "Page one cap table collection (full view).",
+                "required": false,
+                "choices": [
+                  "rows",
+                  "securities",
+                  "events",
+                  "holders",
+                  "rounds"
+                ]
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Next page cursor for --collection.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "download",
+            "description": "Download a document from a room shared with you to a new private file.",
+            "usage": "[options] <roomId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--document <uuid>",
+                "description": "Document ID from data-room open.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Document revision (defaults to the current one).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file path (defaults to the document name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "signing",
+        "description": "Prepare documents for electronic signature, and review and sign invitations.",
+        "usage": "[options] [command]",
+        "options": [],
+        "commands": [
+          {
+            "name": "list",
+            "description": "List signing requests, or show one with its history.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--request <uuid>",
+                "description": "Show this request.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--after <cursor>",
+                "description": "Next page cursor from a previous result.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--limit <number>",
+                "description": "Requests per page, at most 50.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "prepare",
+            "description": "Prepare a draft signing request for a saved PDF. Sends nothing.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request-key <uuid>",
+                "description": "Request key to repeat an uncertain change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--document <uuid>",
+                "description": "Protected PDF document ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Document revision (defaults to the current one).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--sha256 <hex>",
+                "description": "Document SHA-256 (defaults to the saved file's).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--title <text>",
+                "description": "Request title (defaults to the document title).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--type <type>",
+                "description": "Document type, such as safe, stock_purchase, option_grant, board_consent or other.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--recipient <spec>",
+                "description": "Signer as \"<name> <email>=<role>\"; repeat for more. A board_consent defaults to the directors in office.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--consent-date <date>",
+                "description": "board_consent only: the date of the consent.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--expires <date>",
+                "description": "Signing deadline: YYYY-MM-DD (end of that day, UTC) or an ISO date-time.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--contact <email>",
+                "description": "Email recipients contact for a paper copy or corrections.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "issue",
+            "description": "Issue a draft request and print one invitation per recipient. Sends no email.",
+            "usage": "[options] <requestId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request-key <uuid>",
+                "description": "Request key to repeat an uncertain change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Expected request revision (defaults to the current one).",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "reissue",
+            "description": "Replace one recipient's invitation. The earlier invitation stops working.",
+            "usage": "[options] <requestId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request-key <uuid>",
+                "description": "Request key to repeat an uncertain change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Expected request revision (defaults to the current one).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--recipient <uuid>",
+                "description": "Recipient ID from signing list --request.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--reason <text>",
+                "description": "Reason recorded in the history.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "extend",
+            "description": "Move the signing deadline later, within 90 days.",
+            "usage": "[options] <requestId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request-key <uuid>",
+                "description": "Request key to repeat an uncertain change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Expected request revision (defaults to the current one).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--expires <date>",
+                "description": "New deadline: YYYY-MM-DD (end of that day, UTC) or an ISO date-time.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--reason <text>",
+                "description": "Reason recorded in the history.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "void",
+            "description": "Void an open request. Its invitations stop working.",
+            "usage": "[options] <requestId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request-key <uuid>",
+                "description": "Request key to repeat an uncertain change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--revision <number>",
+                "description": "Expected request revision (defaults to the current one).",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--reason <text>",
+                "description": "Reason recorded in the history.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "finalize",
+            "description": "Create or retry the signed archive after everyone signs.",
+            "usage": "[options] <requestId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "download",
+            "description": "Download the signed archive PDF to a new private file.",
+            "usage": "[options] <requestId>",
+            "options": [
+              {
+                "flags": "--company <uuid>",
+                "description": "Company ID.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file path (defaults to the archive name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "review",
+            "description": "Show an invitation's document, signers, SHA-256 and consent text.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--invitation-file <path>",
+                "description": "Private file holding your invitation; - for stdin.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "document",
+            "description": "Download the invited PDF to a new private file.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--invitation-file <path>",
+                "description": "Private file holding your invitation; - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file path (defaults to the document name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "sign",
+            "description": "Review and sign an invitation as yourself, in an interactive terminal.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--invitation-file <path>",
+                "description": "Private file holding your invitation; - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file for the PDF you review (defaults to the document name).",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "decline",
+            "description": "Decline to sign, with a reason the sender sees.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--invitation-file <path>",
+                "description": "Private file holding your invitation; - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--yes",
+                "description": "Skip the confirmation prompt.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--request-key <uuid>",
+                "description": "Request key to repeat an uncertain change.",
+                "required": false,
+                "choices": null
+              },
+              {
+                "flags": "--reason <text>",
+                "description": "Reason, up to 200 characters.",
+                "required": true,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "status",
+            "description": "Show the status of the request an invitation belongs to.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--invitation-file <path>",
+                "description": "Private file holding your invitation; - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--retry-archive",
+                "description": "After you signed: retry creating the signed archive.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
+          },
+          {
+            "name": "archive",
+            "description": "Download the signed archive of a completed request to a new private file.",
+            "usage": "[options]",
+            "options": [
+              {
+                "flags": "--invitation-file <path>",
+                "description": "Private file holding your invitation; - for stdin.",
+                "required": true,
+                "choices": null
+              },
+              {
+                "flags": "--out <file>",
+                "description": "New file path (defaults to the archive name). Existing files are not replaced.",
+                "required": false,
+                "choices": null
+              }
+            ],
+            "commands": []
           }
         ]
       },

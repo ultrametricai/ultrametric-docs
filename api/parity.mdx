@@ -27,9 +27,9 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | Action | View control | HTTP | MCP tool | CLI command |
 | --- | --- | --- | --- | --- |
 | Save progress, records and documents |  | `POST /context/save`, `PUT /context/documents/{recordId}/revisions/{revision}/content` | `save_update` | `ultrametric context save`, `ultrametric cap-table holders add` |
-| Read saved companies, records and runs | Company records and data room views | `POST /context/get` | `get_context` | `ultrametric context get`, `ultrametric cap-table holders list` |
+| Read saved companies, records and runs | Company records and data room views | `POST /context/get` | `get_context` | `ultrametric context get`, `ultrametric cap-table holders list`, `ultrametric cap-table document list` |
 | Display saved records, a company profile or the data room. HTTP and CLI return the same data without the visual view. |  | `POST /context/get` | `show_context` | `ultrametric context get` |
-| Download a saved document file | Data room and cap table views: download | `GET /context/documents/{recordId}/revisions/{revision}/content` | `read_document_file` | None |
+| Download a saved document file | Data room and cap table views: download | `GET /context/documents/{recordId}/revisions/{revision}/content` | `read_document_file` | `ultrametric cap-table document download` |
 
 ## Knowledge
 
@@ -53,9 +53,11 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | Prototype a 409A-style allocation |  | `POST /cap-table/409a-prototype` | `model_409a_prototype` | `ultrametric cap-table 409a` |
 | Report ASC 718 stock compensation expense |  | `POST /cap-table/read` | `get_cap_table` | `ultrametric cap-table expense` |
 | Read the change history of equity and holder records |  | `POST /cap-table/audit` | `get_cap_table_audit` | `ultrametric cap-table audit` |
-| Draft an equity document from a template |  | `POST /cap-table/document` | `create_equity_document` | None |
+| Draft an equity document from a template |  | `POST /cap-table/document` | `create_equity_document` | `ultrametric cap-table document templates`, `ultrametric cap-table document create` |
 | List, add, update and remove directors, or show who approved an event |  | `POST /cap-table/directors` | `board_directors` | `ultrametric cap-table directors list`, `ultrametric cap-table directors add`, `ultrametric cap-table directors update`, `ultrametric cap-table directors remove`, `ultrametric cap-table directors approval` |
 | List advisers and set or end their read-only access |  | `POST /cap-table/advisers` | `adviser_access` | `ultrametric access adviser list`, `ultrametric access adviser set`, `ultrametric access adviser remove` |
+| Propose ledger records as counsel. `propose: true`, for an Adviser with counsel access. CLI: `cap-table preview --propose`. |  | `POST /cap-table/preview` | `preview_cap_table_update` | `ultrametric cap-table preview` |
+| Give counsel access and approve or reject counsel proposals. `set` with `counsel`, and actions `proposals`, `approve` and `reject`. CLI: `access adviser set --counsel`. |  | `POST /cap-table/advisers` | `adviser_access` | `ultrametric access adviser set`, `ultrametric access counsel proposals`, `ultrametric access counsel approve`, `ultrametric access counsel reject` |
 
 ## Holders and investors
 
@@ -65,20 +67,22 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | Read company totals, model own exit proceeds, read or export the full cap table |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric equity summary`, `ultrametric equity exit`, `ultrametric equity cap-table`, `ultrametric equity export` |
 | Invite holders, list invitations, decide exercise requests and revoke access |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric equity invite`, `ultrametric equity status`, `ultrametric equity approve`, `ultrametric equity reject`, `ultrametric equity revoke` |
 | Set, list and remove investor information rights |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric investor rights set`, `ultrametric investor rights list`, `ultrametric investor rights remove` |
+| Save, share, revoke and list data rooms of company documents. Actions `room_set`, `room_share`, `room_revoke` and `rooms`. |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric data-room list`, `ultrametric data-room set`, `ultrametric data-room share`, `ultrametric data-room revoke` |
+| Read a data room shared with the signed-in email and download its documents. Action `room`. |  | `POST /equity/stakeholder` | `stakeholder_equity` | `ultrametric data-room shared`, `ultrametric data-room open`, `ultrametric data-room download` |
 
 ## Signing
 
 | Action | View control | HTTP | MCP tool | CLI command |
 | --- | --- | --- | --- | --- |
-| Prepare a signing request for a saved PDF |  | `POST /signing/prepare` | `prepare_signing_request` | None |
-| Read signing status and history |  | `POST /signing/get` | `get_signing_requests` | None |
-| Issue or reissue invitations, extend the deadline, void a request or retry its archive |  | `POST /signing/issue`, `POST /signing/reissue`, `POST /signing/extend`, `POST /signing/void`, `POST /signing/finalize` | `update_signing_request` | None |
-| Download a request's PDF or signed archive as the company |  | `POST /signing/download` | None | None |
-| Open the signing form for an invitation | Signing form | `POST /signing/review` | `review_signing_document` | None |
-| Download the invited PDF or the signed archive as a recipient | Signing form: download | `POST /signing/document`, `POST /signing/recipientDownload` | `signing_document` | None |
-| Sign | Signing form: sign | `POST /signing/sign` | `execute_signature` | None |
-| Decline to sign | Signing form: decline | `POST /signing/decline` | `decline_signature` | None |
-| Read a recipient's invitation status or retry the archive as a recipient |  | `POST /signing/recipientStatus`, `POST /signing/recipientFinalize` | None | None |
+| Prepare a signing request for a saved PDF |  | `POST /signing/prepare` | `prepare_signing_request` | `ultrametric signing prepare` |
+| Read signing status and history |  | `POST /signing/get` | `get_signing_requests` | `ultrametric signing list` |
+| Issue or reissue invitations, extend the deadline, void a request or retry its archive |  | `POST /signing/issue`, `POST /signing/reissue`, `POST /signing/extend`, `POST /signing/void`, `POST /signing/finalize` | `update_signing_request` | `ultrametric signing issue`, `ultrametric signing reissue`, `ultrametric signing extend`, `ultrametric signing void`, `ultrametric signing finalize` |
+| Download a request's PDF or signed archive as the company |  | `POST /signing/download` | None | `ultrametric signing download` |
+| Open the signing form for an invitation | Signing form | `POST /signing/review` | `review_signing_document` | `ultrametric signing review` |
+| Download the invited PDF or the signed archive as a recipient | Signing form: download | `POST /signing/document`, `POST /signing/recipientDownload` | `signing_document` | `ultrametric signing document`, `ultrametric signing archive` |
+| Sign. The CLI signs only in an interactive terminal, as the signed-in recipient. | Signing form: sign | `POST /signing/sign` | `execute_signature` | `ultrametric signing sign` |
+| Decline to sign | Signing form: decline | `POST /signing/decline` | `decline_signature` | `ultrametric signing decline` |
+| Read a recipient's invitation status or retry the archive as a recipient. CLI: `signing status --retry-archive` retries the archive. |  | `POST /signing/recipientStatus`, `POST /signing/recipientFinalize` | None | `ultrametric signing status` |
 
 ## Gaps
 
@@ -86,17 +90,8 @@ Every view action and every MCP tool has an HTTP operation. These actions lack a
 
 | Action | Missing |
 | --- | --- |
-| Download a saved document file | CLI command |
-| Draft an equity document from a template | CLI command |
-| Prepare a signing request for a saved PDF | CLI command |
-| Read signing status and history | CLI command |
-| Issue or reissue invitations, extend the deadline, void a request or retry its archive | CLI command |
-| Download a request's PDF or signed archive as the company | MCP tool, CLI command |
-| Open the signing form for an invitation | CLI command |
-| Download the invited PDF or the signed archive as a recipient | CLI command |
-| Sign | CLI command |
-| Decline to sign | CLI command |
-| Read a recipient's invitation status or retry the archive as a recipient | MCP tool, CLI command |
+| Download a request's PDF or signed archive as the company | MCP tool |
+| Read a recipient's invitation status or retry the archive as a recipient | MCP tool |
 
 ## HTTP operations that are not user actions
 
