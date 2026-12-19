@@ -11,4 +11,4 @@ Write for people using Ultrametric through their agent. Lead with the task and s
 - Do not include credentials, private records, internal dashboards, or private configuration.
 - Run `npm run check` after changes. Use synthetic data for example verification. Report test limits in the PR, not in user guides.
 - Preserve user edits and obtain target-specific authorization before pushing, merging, connecting a service, or deploying.
-- Document consumer access through MCP and CLI. Keep agent skill setup in a short CLI install subsection. Do not publish HTTP API references, direct-request examples, or OpenAPI downloads.
+- Document consumer access through MCP and CLI. Keep agent skill setup in a short CLI install subsection. Do not publish HTTP API references, direct-request examples, or OpenAPI downloads. The API pages are the exception: the versioning policy, the changelog, and the parity table generated from `contracts/api-parity.json`, which names the HTTP operation for each action without request examples.

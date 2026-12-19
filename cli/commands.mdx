@@ -1,6 +1,6 @@
 ---
 title: "CLI commands"
-description: "Commands, arguments, and options for Ultrametric 0.5.16."
+description: "Commands, arguments, and options for Ultrametric 0.5.17."
 ---
 
 Use `--json` for structured output and `--help` on any command for its usage. Start with [installation and sign-in](/cli/install), or follow the guide to [start a run and save progress](/guides/save-progress).
@@ -507,6 +507,7 @@ ultrametric cap-table preview [options]
 | `--as-of <date>` | Effective date as YYYY-MM-DD (defaults to today). |  | No |
 | `--file <path>` | JSON array of cap_event or cap_correction records, or \{ "records": [...] \}; use - for stdin. |  | Yes |
 | `--ledger-revision <sha>` | Require this ledger revision. |  | No |
+| `--propose` | As counsel: record the previewed records as a proposal for an Owner or Admin to approve. Saves no ledger records. |  | No |
 
 ## ultrametric cap-table apply
 
@@ -786,6 +787,75 @@ ultrametric cap-table directors approval [options] <eventId>
 | `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
 | `--known-at <timestamp>` | As recorded at this ISO time. |  | No |
 
+## ultrametric cap-table document
+
+Draft equity documents from templates, and list or download company documents.
+
+```text
+ultrametric cap-table document [options] [command]
+```
+
+## ultrametric cap-table document templates
+
+List document templates, or show one template's fields.
+
+```text
+ultrametric cap-table document templates [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--template <id>` | Template ID. |  | No |
+
+## ultrametric cap-table document create
+
+Fill a template and save it as a protected draft PDF.
+
+```text
+ultrametric cap-table document create [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
+| `--template <id>` | Template ID from cap-table document templates. |  | Yes |
+| `--event <uuid>` | Ledger event the document records; repeat for more. |  | No |
+| `--records <file>` | Proposed records the document records, as for cap-table preview; use - for stdin. |  | No |
+| `--values <file>` | JSON object of template field values. |  | No |
+| `--set <field=value>` | One template field value; repeat for more. Overrides --values. |  | No |
+| `--ledger-revision <sha>` | Ledger revision to fill from (defaults to the current one). |  | No |
+| `--update-key <uuid>` | Update key to repeat an uncertain create. |  | No |
+| `-y, --yes` | Save without the interactive confirmation. |  | No |
+
+## ultrametric cap-table document list
+
+List company documents with their files.
+
+```text
+ultrametric cap-table document list [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
+| `--section <section>` | Only this data room section, such as ownership or company. |  | No |
+| `--after <cursor>` | Next page cursor from a previous result. |  | No |
+| `--limit <number>` | Documents per page, at most 25. |  | No |
+
+## ultrametric cap-table document download
+
+Download a document file to a new private file.
+
+```text
+ultrametric cap-table document download [options] <documentId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Hosted company ID from cap-table create or context get. |  | Yes |
+| `--revision <number>` | Document revision (defaults to the current one). |  | No |
+| `--out <file>` | New file path (defaults to the document file name). Existing files are not replaced. |  | No |
+
 ## ultrametric access
 
 Manage read-only access for advisers such as accountants, lawyers and auditors.
@@ -824,6 +894,8 @@ ultrametric access adviser set [options]
 | `--until <date>` | Last day of access, YYYY-MM-DD. |  | No |
 | `--no-end` | Remove the end date. |  | No |
 | `--label <label>` | Display label. | accountant, lawyer, auditor, other | No |
+| `--counsel` | Let this adviser propose ledger records and draft documents for approval. |  | No |
+| `--no-counsel` | End counsel access; read-only access continues. |  | No |
 | `--yes` | Skip the confirmation prompt. |  | No |
 
 ## ultrametric access adviser remove
@@ -837,6 +909,54 @@ ultrametric access adviser remove [options]
 | Option | Meaning | Choices | Required |
 | --- | --- | --- | --- |
 | `--user <email\|id>` | Adviser email or WorkOS user ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+
+## ultrametric access counsel
+
+Review ledger records that counsel proposes. Needs an Owner or Admin role.
+
+```text
+ultrametric access counsel [options] [command]
+```
+
+## ultrametric access counsel proposals
+
+List pending and recent decided counsel proposals.
+
+```text
+ultrametric access counsel proposals [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+
+## ultrametric access counsel approve
+
+Approve a proposal and save its records to the ledger.
+
+```text
+ultrametric access counsel approve [options] <proposalId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--update-key <uuid>` | Update key to repeat an uncertain approval. |  | No |
+| `--yes` | Skip the confirmation prompt. |  | No |
+
+## ultrametric access counsel reject
+
+Reject a proposal with a reason. Saves nothing to the ledger.
+
+```text
+ultrametric access counsel reject [options] <proposalId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--reason <text>` | Reason counsel sees, up to 1000 characters. |  | Yes |
 | `--yes` | Skip the confirmation prompt. |  | No |
 
 ## ultrametric equity
@@ -1113,6 +1233,334 @@ ultrametric investor rights remove [options]
 | `--yes` | Skip the confirmation prompt. |  | No |
 | `--holder <uuid>` | Holder ID. |  | Yes |
 | `--from <date>` | First day without rights (defaults to today). |  | No |
+
+## ultrametric data-room
+
+Share company documents, and optionally the cap table, with investors and counsel.
+
+```text
+ultrametric data-room [options] [command]
+```
+
+## ultrametric data-room list
+
+List the company's data rooms, their documents, grants and access log.
+
+```text
+ultrametric data-room list [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--room <uuid>` | Only this room. |  | No |
+
+## ultrametric data-room set
+
+Create a data room, or replace the documents of one.
+
+```text
+ultrametric data-room set [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--name <name>` | Room name. |  | Yes |
+| `--document <uuid>` | Protected document with a file; repeat for more (at most 25). |  | Yes |
+| `--room <uuid>` | Room to revise. Without it, a new room is created. |  | No |
+
+## ultrametric data-room share
+
+Share a room with an email. Sends no email.
+
+```text
+ultrametric data-room share [options] <roomId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--email <email>` | Email the recipient verifies at sign-in. |  | Yes |
+| `--role <role>` | Recipient role. | investor, counsel | Yes |
+| `--holder <uuid>` | Investor's holder ID, for their own ownership in a summary view. |  | No |
+| `--cap-table <level>` | Also share the cap table (default: documents only). | summary, full | No |
+| `--until <date>` | Last day of access. |  | No |
+
+## ultrametric data-room revoke
+
+End an email's access to a room.
+
+```text
+ultrametric data-room revoke [options] <roomId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--email <email>` | Email the room is shared with. |  | Yes |
+| `--reason <text>` | Reason recorded in the access log. |  | No |
+
+## ultrametric data-room shared
+
+List the data rooms shared with your verified email.
+
+```text
+ultrametric data-room shared [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Only this company. |  | No |
+
+## ultrametric data-room open
+
+Read a room shared with you: its documents and any shared cap table.
+
+```text
+ultrametric data-room open [options] <roomId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--as-of <date>` | Cap table date as YYYY-MM-DD (defaults to today). |  | No |
+| `--collection <name>` | Page one cap table collection (full view). | rows, securities, events, holders, rounds | No |
+| `--after <cursor>` | Next page cursor for --collection. |  | No |
+
+## ultrametric data-room download
+
+Download a document from a room shared with you to a new private file.
+
+```text
+ultrametric data-room download [options] <roomId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--document <uuid>` | Document ID from data-room open. |  | Yes |
+| `--revision <number>` | Document revision (defaults to the current one). |  | No |
+| `--out <file>` | New file path (defaults to the document name). Existing files are not replaced. |  | No |
+
+## ultrametric signing
+
+Prepare documents for electronic signature, and review and sign invitations.
+
+```text
+ultrametric signing [options] [command]
+```
+
+## ultrametric signing list
+
+List signing requests, or show one with its history.
+
+```text
+ultrametric signing list [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--request <uuid>` | Show this request. |  | No |
+| `--after <cursor>` | Next page cursor from a previous result. |  | No |
+| `--limit <number>` | Requests per page, at most 50. |  | No |
+
+## ultrametric signing prepare
+
+Prepare a draft signing request for a saved PDF. Sends nothing.
+
+```text
+ultrametric signing prepare [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request-key <uuid>` | Request key to repeat an uncertain change. |  | No |
+| `--document <uuid>` | Protected PDF document ID. |  | Yes |
+| `--revision <number>` | Document revision (defaults to the current one). |  | No |
+| `--sha256 <hex>` | Document SHA-256 (defaults to the saved file's). |  | No |
+| `--title <text>` | Request title (defaults to the document title). |  | No |
+| `--type <type>` | Document type, such as safe, stock_purchase, option_grant, board_consent or other. |  | Yes |
+| `--recipient <spec>` | Signer as "\<name\> \<email\>=\<role\>"; repeat for more. A board_consent defaults to the directors in office. |  | No |
+| `--consent-date <date>` | board_consent only: the date of the consent. |  | No |
+| `--expires <date>` | Signing deadline: YYYY-MM-DD (end of that day, UTC) or an ISO date-time. |  | Yes |
+| `--contact <email>` | Email recipients contact for a paper copy or corrections. |  | Yes |
+
+## ultrametric signing issue
+
+Issue a draft request and print one invitation per recipient. Sends no email.
+
+```text
+ultrametric signing issue [options] <requestId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request-key <uuid>` | Request key to repeat an uncertain change. |  | No |
+| `--revision <number>` | Expected request revision (defaults to the current one). |  | No |
+
+## ultrametric signing reissue
+
+Replace one recipient's invitation. The earlier invitation stops working.
+
+```text
+ultrametric signing reissue [options] <requestId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request-key <uuid>` | Request key to repeat an uncertain change. |  | No |
+| `--revision <number>` | Expected request revision (defaults to the current one). |  | No |
+| `--recipient <uuid>` | Recipient ID from signing list --request. |  | Yes |
+| `--reason <text>` | Reason recorded in the history. |  | No |
+
+## ultrametric signing extend
+
+Move the signing deadline later, within 90 days.
+
+```text
+ultrametric signing extend [options] <requestId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request-key <uuid>` | Request key to repeat an uncertain change. |  | No |
+| `--revision <number>` | Expected request revision (defaults to the current one). |  | No |
+| `--expires <date>` | New deadline: YYYY-MM-DD (end of that day, UTC) or an ISO date-time. |  | Yes |
+| `--reason <text>` | Reason recorded in the history. |  | No |
+
+## ultrametric signing void
+
+Void an open request. Its invitations stop working.
+
+```text
+ultrametric signing void [options] <requestId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request-key <uuid>` | Request key to repeat an uncertain change. |  | No |
+| `--revision <number>` | Expected request revision (defaults to the current one). |  | No |
+| `--reason <text>` | Reason recorded in the history. |  | Yes |
+
+## ultrametric signing finalize
+
+Create or retry the signed archive after everyone signs.
+
+```text
+ultrametric signing finalize [options] <requestId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+
+## ultrametric signing download
+
+Download the signed archive PDF to a new private file.
+
+```text
+ultrametric signing download [options] <requestId>
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--company <uuid>` | Company ID. |  | Yes |
+| `--out <file>` | New file path (defaults to the archive name). Existing files are not replaced. |  | No |
+
+## ultrametric signing review
+
+Show an invitation's document, signers, SHA-256 and consent text.
+
+```text
+ultrametric signing review [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--invitation-file <path>` | Private file holding your invitation; - for stdin. |  | Yes |
+
+## ultrametric signing document
+
+Download the invited PDF to a new private file.
+
+```text
+ultrametric signing document [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--invitation-file <path>` | Private file holding your invitation; - for stdin. |  | Yes |
+| `--out <file>` | New file path (defaults to the document name). Existing files are not replaced. |  | No |
+
+## ultrametric signing sign
+
+Review and sign an invitation as yourself, in an interactive terminal.
+
+```text
+ultrametric signing sign [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--invitation-file <path>` | Private file holding your invitation; - for stdin. |  | Yes |
+| `--out <file>` | New file for the PDF you review (defaults to the document name). |  | No |
+
+## ultrametric signing decline
+
+Decline to sign, with a reason the sender sees.
+
+```text
+ultrametric signing decline [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--invitation-file <path>` | Private file holding your invitation; - for stdin. |  | Yes |
+| `--yes` | Skip the confirmation prompt. |  | No |
+| `--request-key <uuid>` | Request key to repeat an uncertain change. |  | No |
+| `--reason <text>` | Reason, up to 200 characters. |  | Yes |
+
+## ultrametric signing status
+
+Show the status of the request an invitation belongs to.
+
+```text
+ultrametric signing status [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--invitation-file <path>` | Private file holding your invitation; - for stdin. |  | Yes |
+| `--retry-archive` | After you signed: retry creating the signed archive. |  | No |
+
+## ultrametric signing archive
+
+Download the signed archive of a completed request to a new private file.
+
+```text
+ultrametric signing archive [options]
+```
+
+| Option | Meaning | Choices | Required |
+| --- | --- | --- | --- |
+| `--invitation-file <path>` | Private file holding your invitation; - for stdin. |  | Yes |
+| `--out <file>` | New file path (defaults to the archive name). Existing files are not replaced. |  | No |
 
 ## ultrametric arena
 

@@ -1,0 +1,14 @@
+---
+title: "API changelog"
+description: "API versions, additions and deprecations, with dates."
+---
+
+Each entry is dated by the API version it applies to. Deprecation entries name the replacement and the sunset date. The [versioning policy](/api/versioning) describes the notice period.
+
+## 2026-12-16
+
+- First dated API version. It replaces the undated `1.0.0` label in the HTTP schema document. Operations, tools and responses are unchanged.
+- Every response includes the `Ultrametric-Version` header. The MCP server reports the version when your agent connects.
+- Requests can pin a version with the `Ultrametric-Version` header. An unsupported value returns `UNSUPPORTED_API_VERSION`.
+- Deprecated operations and MCP tools return `Deprecation`, `Sunset` and `Link` headers.
+- Deprecations: none.
