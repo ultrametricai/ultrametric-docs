@@ -50,7 +50,7 @@ When a round prices below an outstanding preferred class's conversion price, the
 
 Holders who buy less than their pro rata share of the round can convert all their preferred, or only the shortfall portion, into a common class at the pre-round conversion price. Give the purchase window's last day when there are several closings, and group affiliated holders so they count as one. The result lists the conversion for each holding.
 
-Round modelling does not convert pre-money SAFEs or outstanding notes. Record their reviewed conversion events first.
+Round modelling converts outstanding SAFEs and notes. A post-money SAFE's cap prices against the shares including every converting SAFE and note. A pre-money SAFE's cap prices against the shares before SAFEs and notes, including the option pool increase. Each SAFE or note converts at the lowest of the round price, its discount price and its cap price. A note converts its principal and the interest accrued to the round date. A note with neither a cap nor a discount needs its reviewed conversion event first.
 
 ## Secondary sales and tender offers
 
