@@ -3,15 +3,102 @@ title: "Connect MCP"
 description: "Add Ultrametric tools to an agent that supports remote MCP and OAuth."
 ---
 
-In your agent host's remote MCP settings, add a connection with this server URL:
+Use this server URL in your agent host:
 
 ```text
 https://api.ultrametric.ai/mcp
 ```
 
-Complete the OAuth sign-in offered by the host. Choose the Ultrametric account and organization you want to use. Keep tokens and sign-in codes out of shared messages and repository files.
+The host must support remote MCP and OAuth. When the host opens the Ultrametric sign-in, choose the account and organization you want to use. Keep tokens and sign-in codes out of shared messages and repository files.
 
-The host must support remote MCP and OAuth. Use its setup instructions to find the connection settings; the names and locations differ between applications.
+If you are new to Ultrametric, complete [workspace setup](https://api.ultrametric.ai/auth/setup) first. It creates your organization when you have none.
+
+## Claude
+
+On claude.ai or Claude Desktop, with a Free, Pro or Max plan:
+
+1. Open the connectors page at [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
+2. Click **+ Add**, then **Add custom connector**.
+3. Enter `https://api.ultrametric.ai/mcp` and click **Continue**.
+4. Check the name, confirm **OAuth** under **Sign-in method**, and click **Add**.
+5. Complete the Ultrametric sign-in.
+
+Free plans can add one custom connector. On Team and Enterprise plans, an owner adds the connector in **Organization settings > Connectors**: click **Add**, hover over **Custom**, and select **Web**. Members then find it on the connectors page and click **Connect** to sign in.
+
+To use it in a conversation, click **+** in the lower left of the chat, select **Connectors**, and turn Ultrametric on.
+
+Source: [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+## ChatGPT
+
+Custom MCP servers are added in ChatGPT on the web:
+
+1. Open **Plugins**, click the plus button, and choose **Add custom MCP server**.
+2. Enter a name, such as Ultrametric.
+3. Under **Connection**, enter `https://api.ultrametric.ai/mcp` as the server URL.
+4. Choose **OAuth** for authentication.
+5. Review the risk warning, check **I understand and want to continue**, and click **Create as a plugin**.
+6. Install the plugin and complete the Ultrametric sign-in.
+
+Developer mode is not required. OpenAI lists custom MCP servers for ChatGPT Business and Enterprise/Edu. In a Business workspace, only admins and owners can create and publish these plugins. Enterprise/Edu admins can let selected members create them. The ChatGPT mobile apps cannot add custom MCP servers.
+
+In a conversation, type `@` in the prompt box and select the Ultrametric plugin.
+
+Sources: [Connecting custom MCP servers in ChatGPT](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt) and [Add custom MCP server](https://developers.openai.com/api/docs/guides/custom-mcp-server).
+
+## Claude Code
+
+Add the server:
+
+```sh
+claude mcp add --transport http ultrametric https://api.ultrametric.ai/mcp
+```
+
+Then run `/mcp` inside Claude Code and follow the sign-in steps in your browser.
+
+You can install the Ultrametric plugin instead. It connects to the same server URL and adds the Ultrametric skill:
+
+```sh
+claude plugin marketplace add ultrametricai/ultrametric-plugin
+claude plugin install ultrametric@ultrametric
+```
+
+Source: [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp).
+
+## Codex
+
+In the Codex CLI:
+
+```sh
+codex mcp add ultrametric --url https://api.ultrametric.ai/mcp
+codex mcp login ultrametric
+```
+
+`codex mcp login` opens the browser sign-in. Without a local browser, add `--no-browser`, open the printed URL, and paste the full redirect URL back into the terminal.
+
+In the desktop app, open **Settings**, select **MCP servers**, and click **Add server**. Enter `ultrametric`, choose **Streamable HTTP**, enter the server URL, save, and restart. Then click **Authenticate** beside the server. The CLI, desktop app and IDE extension share the configuration in `~/.codex/config.toml`.
+
+Source: [Model Context Protocol](https://learn.chatgpt.com/docs/extend/mcp).
+
+## Cursor
+
+Add the server to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "ultrametric": {
+      "url": "https://api.ultrametric.ai/mcp"
+    }
+  }
+}
+```
+
+Cursor starts the OAuth sign-in when the server requires it. Source: [Cursor MCP documentation](https://cursor.com/docs/context/mcp).
+
+## Other hosts
+
+Add a remote MCP connection with the server URL in the host's settings and complete the OAuth sign-in. Setting names and locations differ between applications, so follow the host's own MCP instructions.
 
 ## Check the connection
 
