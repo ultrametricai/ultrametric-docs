@@ -3,19 +3,19 @@ title: "API versions and deprecation"
 description: "How Ultrametric versions its HTTP API and MCP tools, and how it announces and removes deprecated interfaces."
 ---
 
-The current API version is `2026-12-16`. Versions are dates. The CLI, the MCP tools and the plugin use the same API, so this policy covers all three. The [API changelog](/api/changelog) lists every version and deprecation.
+The current API version is `2026-12-21`. Versions are dates. The CLI, the MCP tools and the plugin use the same API, so this policy covers all three. The [API changelog](/api/changelog) lists every version and deprecation.
 
 ## Read the version
 
 Every API response includes the `Ultrametric-Version` header with the version that served it. This includes error responses and MCP responses. The MCP server also reports the version as its server version when your agent connects, and the HTTP schema document reports it as its version.
 
 ```text
-Ultrametric-Version: 2026-12-16
+Ultrametric-Version: 2026-12-21
 ```
 
 ## Pin a version
 
-Send `Ultrametric-Version` with a supported version to pin your requests to it. Without the header, a request uses the current version. A version that is not supported returns HTTP 400 with the error code `UNSUPPORTED_API_VERSION`; `details.supportedVersions` lists the versions you can use. Supported versions are `2026-12-16`.
+Send `Ultrametric-Version` with a supported version to pin your requests to it. Without the header, a request uses the current version. A version that is not supported returns HTTP 400 with the error code `UNSUPPORTED_API_VERSION`; `details.supportedVersions` lists the versions you can use. Supported versions are `2026-12-21` and `2026-12-16`.
 
 ## Changes within a version
 
