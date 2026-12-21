@@ -5,6 +5,14 @@ description: "API versions, additions and deprecations, with dates."
 
 Each entry is dated by the API version it applies to. Deprecation entries name the replacement and the sunset date. The [versioning policy](/api/versioning) describes the notice period.
 
+## 2026-12-21
+
+- Reading saved context by ID returns an error when the item is not available to you. `get_context`, `show_context` and `context get` return `RUN_NOT_FOUND` for a `runId`, `RECORD_NOT_FOUND` for a `recordId` and `COMPANY_NOT_FOUND` for a `companyId` when the item does not exist, is in another organization, does not match the selected company or process, is deleted, or is protected and you have no protected access. Each code has one message for all of these cases. In version `2026-12-16`, these reads return an empty result.
+- A deleted run or record is still returned when you request its history.
+- Browsing and search with no matches still return empty lists.
+- Requests pinned to `2026-12-16` keep the empty result. CLI releases written against `2026-12-16` send that version and are unaffected.
+- Deprecations: none.
+
 ## 2026-12-16
 
 - First dated API version. It replaces the undated `1.0.0` label in the HTTP schema document. Operations, tools and responses are unchanged.
