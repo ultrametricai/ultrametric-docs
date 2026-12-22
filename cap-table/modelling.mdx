@@ -1,6 +1,6 @@
 ---
 title: "Model rounds, exits and common stock value"
-description: "Preview priced rounds, secondary sales, tender offers, exit waterfalls and a prototype 409A-style allocation."
+description: "Preview priced rounds, secondary sales, tender offers, exit waterfalls and a 409A estimate."
 ---
 
 Modelling tools replay the ledger at a date, apply the terms you give, and return the result. They never save. When a model returns records, such as a round you decide to close, the agent previews and saves them separately after you confirm.
@@ -84,15 +84,30 @@ ultrametric cap-table waterfall --company COMPANY_ID --exits 10M,25M,50M --holde
 
 Options with unvested shares need a treatment at exit (accelerate or cancel). The CLI sends `accelerate` when you omit `--unvested` and says so in the output. `--steps 10` asks for 10 exit values (2 to 101), both ends included, with the inner values on round amounts. `--exits` takes up to 20 exit values, and amounts take K, M or B suffixes. For a range or a list, the CLI shows proceeds by holder and by class at each exit value, with the marginal share of each dollar added since the previous value; `--holder` filters the holder rows in text output. Terms you pass in `classTerms` are listed as assumed terms. When class terms are incomplete, the result has `status: needs_review` with no proceeds; the CLI prints each item to record and the next step, and exits 3. SAFEs need a post-money cap and a resolved MFN election. Notes repay principal plus simple interest unless you give their conversion shares. A term you pass that differs from a recorded class term returns `CAP_TABLE_TERMS_CONFLICT`.
 
-## 409A-style allocation
+## 409A estimate
 
 ```text
 Estimate the common stock value with an OPM backsolve from our last round.
+What is our 409A after this round?
 ```
 
-The agent calls `model_409a_prototype`. It allocates equity value across classes with an OPM forward solve, OPM backsolve, PWERM or a hybrid, and applies a discount for lack of marketability (Finnerty, Chaffe or a stated rate). A backsolve without a calibration uses the latest recorded round's class and price. Volatility, term, rates, scenarios and probabilities are inputs.
+The agent calls `model_409a_prototype`. It allocates equity value across classes with an OPM forward solve, OPM backsolve, PWERM or a hybrid, and applies a discount for lack of marketability (Finnerty, Chaffe or a stated rate). A backsolve without a calibration uses the latest recorded round's class and price. Volatility, term, rates, scenarios and probabilities are inputs. `method.option.peerVolatilities` takes a list of comparable-company volatilities and uses their mean.
 
-This is a prototype allocation. It is not a 409A valuation and not a strike price. Every result carries `prototype`, `notAValuation`, `notAStrikePrice` and `needsReview`. Use a qualified independent appraiser for a 409A valuation.
+This is a 409A estimate for planning. It is not a 409A valuation and not a strike price. Every result carries `prototype`, `notAValuation`, `notAStrikePrice` and `needsReview`. The presumption of reasonableness in [26 CFR 1.409A-1(b)(5)(iv)(B)(2)](https://www.ecfr.gov/current/title-26/section-1.409A-1#p-1.409A-1(b)(5)(iv)(B)(2)) covers an independent appraisal, a formula price used as a nonlapse restriction, or a written report on illiquid start-up stock by a person the company reasonably determines is qualified. Use a qualified independent appraiser for a 409A valuation.
+
+### Missing inputs
+
+When an input is missing, the result has `status: "needs_input"` and nothing is computed. `needsInput` lists each missing input with its `field`, a `question`, the `unit`, any `choices`, and a `default` with its `source` where one exists. For example, a backsolve is the listed method when the ledger records a priced round, and a Finnerty discount is the listed DLOM method. The agent asks you each question and passes your answers; a default is used only when you accept it. Record where each answer came from in `sources`, keyed by field.
+
+A complete result has `status: "estimated"` and `estimate`: the common value per share after the discount and before it, the low and high values across the sensitivity cases, the method weights and the main drivers. `sensitivity` reruns the estimate with volatility 0.1 lower and higher, the term one year shorter and longer, and each other discount method. `inputs` lists every input with its source, or `assumed`.
+
+### After a round
+
+Pass `afterRound` with a round in the same format as a [priced round preview](#priced-rounds). The round is modeled and not saved. The result adds `afterRound`, the estimate on the round date, and `comparison`, the common value before and after and the change. After the round, a backsolve calibrates to the modeled round price, and an equity value you give increases by the round's new money.
+
+### Draft report
+
+Pass `report: true` with the `runId` and `updateKey` of an open process run to save the estimate as a protected draft PDF. You need protected access. The PDF lists the method, every input and its source, the cap table basis, the breakpoints and allocation, the discount, the sensitivity table and, with `afterRound`, the comparison. It opens with the statement that it is not a 409A valuation and quotes the regulation. The result returns `report` with the document ID, its revision and a download link. A request with missing inputs saves nothing.
 
 ```sh
 ultrametric cap-table example 409a > method.json

@@ -5,6 +5,15 @@ description: "API versions, additions and deprecations, with dates."
 
 Each entry is dated by the API version it applies to. Deprecation entries name the replacement and the sunset date. The [versioning policy](/api/versioning) describes the notice period.
 
+## 2026-12-22
+
+- `model_409a_prototype` returns a 409A estimate. It is not a 409A valuation and not a strike price. The tool name, the `cap-table 409a` command and the HTTP operation are unchanged.
+- `method` and `dlom` are optional. When an input is missing, the result has `status: "needs_input"` and `needsInput`, a list of questions. Each lists the field, the unit and, where one exists, a default with its source. Defaults are not applied until you pass them.
+- A complete estimate has `status: "estimated"` with `estimate` (the common value per share, its range and the main drivers), `sensitivity`, `inputs` with the source of each, and `summary`.
+- New inputs: `method.option.peerVolatilities`, `sources`, `afterRound` and `report`. `afterRound` takes a round in the `model_cap_table_round` format and adds the estimate after that round and a `comparison`. `report: true` with `runId` and `updateKey` saves the estimate as a protected draft PDF and returns `report`.
+- Requests pinned to `2026-12-21` or `2026-12-16` return `INVALID_INPUT` when an input is missing, with the same list in `details.needsInput`, and keep their earlier errors for missing class terms and unvested awards. CLI releases written against `2026-12-16` send that version and are unaffected.
+- Deprecations: none.
+
 ## 2026-12-21
 
 - Reading saved context by ID returns an error when the item is not available to you. `get_context`, `show_context` and `context get` return `RUN_NOT_FOUND` for a `runId`, `RECORD_NOT_FOUND` for a `recordId` and `COMPANY_NOT_FOUND` for a `companyId` when the item does not exist, is in another organization, does not match the selected company or process, is deleted, or is protected and you have no protected access. Each code has one message for all of these cases. In version `2026-12-16`, these reads return an empty result.

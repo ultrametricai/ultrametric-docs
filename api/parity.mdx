@@ -3,7 +3,7 @@ title: "API parity"
 description: "Each user action with its HTTP operation, MCP tool and CLI command."
 ---
 
-This table is generated from the API's interface map for version `2026-12-16` and the generated CLI command tree. The API tests fail when an HTTP operation or MCP tool is missing from the map; the docs check fails when a CLI command is missing.
+This table is generated from the API's interface map for version `2026-12-22` and the generated CLI command tree. The API tests fail when an HTTP operation or MCP tool is missing from the map; the docs check fails when a CLI command is missing.
 
 Views are the cards and forms your agent displays: the cap table view, the signing form, the data room, the process step map and the knowledge view. Each view action calls an MCP tool that has an HTTP operation. The plugin connects your agent to the same MCP tools. Request schemas are in the [MCP tools](/mcp/tools) and [CLI commands](/cli/commands) references.
 
@@ -27,6 +27,7 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | Action | View control | HTTP | MCP tool | CLI command |
 | --- | --- | --- | --- | --- |
 | Save progress, records and documents |  | `POST /context/save`, `PUT /context/documents/{recordId}/revisions/{revision}/content` | `save_update` | `ultrametric context save`, `ultrametric cap-table holders add` |
+| Save a file the user attached in the host conversation as a protected document. `attach_document` downloads a host-supplied ChatGPT file object. HTTP and CLI clients hold the bytes, so they save the manifest and upload the bytes with `PUT`. |  | `POST /context/save`, `PUT /context/documents/{recordId}/revisions/{revision}/content` | `attach_document` | `ultrametric context save` |
 | Read saved companies, records and runs | Company records and data room views | `POST /context/get` | `get_context` | `ultrametric context get`, `ultrametric cap-table holders list`, `ultrametric cap-table document list` |
 | Display saved records, a company profile or the data room. HTTP and CLI return the same data without the visual view. |  | `POST /context/get` | `show_context` | `ultrametric context get` |
 | Download a saved document file | Data room and cap table views: download | `GET /context/documents/{recordId}/revisions/{revision}/content` | `read_document_file` | `ultrametric cap-table document download` |
@@ -50,7 +51,7 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | Import or reconcile an Excel or CSV cap table |  | `POST /cap-table/reconcile` | `reconcile_cap_table` | `ultrametric cap-table import`, `ultrametric cap-table reconcile` |
 | Model a financing round, secondary sale or tender offer |  | `POST /cap-table/model` | `model_cap_table_round` | `ultrametric cap-table round` |
 | Model exit proceeds |  | `POST /cap-table/waterfall` | `model_waterfall` | `ultrametric cap-table waterfall` |
-| Prototype a 409A-style allocation |  | `POST /cap-table/409a-prototype` | `model_409a_prototype` | `ultrametric cap-table 409a` |
+| Run a 409A estimate |  | `POST /cap-table/409a-prototype` | `model_409a_prototype` | `ultrametric cap-table 409a` |
 | Report ASC 718 stock compensation expense |  | `POST /cap-table/read` | `get_cap_table` | `ultrametric cap-table expense` |
 | Read the change history of equity and holder records |  | `POST /cap-table/audit` | `get_cap_table_audit` | `ultrametric cap-table audit` |
 | Draft an equity document from a template |  | `POST /cap-table/document` | `create_equity_document` | `ultrametric cap-table document templates`, `ultrametric cap-table document create` |
@@ -83,6 +84,8 @@ Views are the cards and forms your agent displays: the cap table view, the signi
 | Sign. The CLI signs only in an interactive terminal, as the signed-in recipient. | Signing form: sign | `POST /signing/sign` | `execute_signature` | `ultrametric signing sign` |
 | Decline to sign | Signing form: decline | `POST /signing/decline` | `decline_signature` | `ultrametric signing decline` |
 | Read a recipient's invitation status or retry the archive as a recipient. CLI: `signing status --retry-archive` retries the archive. |  | `POST /signing/recipientStatus`, `POST /signing/recipientFinalize` | None | `ultrametric signing status` |
+| List the signed-in user's signing invitations. No CLI command. |  | `POST /signing/invitations` | `get_my_signing_invitations` | None |
+| Verify a signed archive. No CLI command. |  | `POST /signing/verify` | `verify_signed_document` | None |
 
 ## Gaps
 
@@ -92,6 +95,8 @@ Every view action and every MCP tool has an HTTP operation. These actions lack a
 | --- | --- |
 | Download a request's PDF or signed archive as the company | MCP tool |
 | Read a recipient's invitation status or retry the archive as a recipient | MCP tool |
+| List the signed-in user's signing invitations | CLI command |
+| Verify a signed archive | CLI command |
 
 ## HTTP operations that are not user actions
 
