@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "apiVersion": "2026-12-16",
+  "apiVersion": "2026-12-22",
   "rows": [
     {
       "area": "Account",
@@ -116,6 +116,27 @@
         "context save",
         "cap-table holders add"
       ]
+    },
+    {
+      "area": "Saved context",
+      "action": "Save a file the user attached in the host conversation as a protected document",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/context/save"
+        },
+        {
+          "method": "PUT",
+          "path": "/context/documents/{recordId}/revisions/{revision}/content"
+        }
+      ],
+      "mcp": [
+        "attach_document"
+      ],
+      "cli": [
+        "context save"
+      ],
+      "note": "`attach_document` downloads a host-supplied ChatGPT file object. HTTP and CLI clients hold the bytes, so they save the manifest and upload the bytes with `PUT`."
     },
     {
       "area": "Saved context",
@@ -351,7 +372,7 @@
     },
     {
       "area": "Cap table",
-      "action": "Prototype a 409A-style allocation",
+      "action": "Run a 409A estimate",
       "http": [
         {
           "method": "POST",
@@ -779,6 +800,36 @@
         "signing status"
       ],
       "note": "CLI: `signing status --retry-archive` retries the archive."
+    },
+    {
+      "area": "Signing",
+      "action": "List the signed-in user's signing invitations",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/invitations"
+        }
+      ],
+      "mcp": [
+        "get_my_signing_invitations"
+      ],
+      "cli": [],
+      "note": "No CLI command."
+    },
+    {
+      "area": "Signing",
+      "action": "Verify a signed archive",
+      "http": [
+        {
+          "method": "POST",
+          "path": "/signing/verify"
+        }
+      ],
+      "mcp": [
+        "verify_signed_document"
+      ],
+      "cli": [],
+      "note": "No CLI command."
     }
   ],
   "serviceEndpoints": [
